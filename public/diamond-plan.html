@@ -2,784 +2,303 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Zenith Esports — Diamond Plan</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+Myanmar:wght@500;600;700&family=Noto+Sans+Thai:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/theme.css">
-<style>
-  :root{
-    --void:#080B1C;
-    --void-rgb:8,11,28;
-    --panel:#101833;
-    --panel-raised:#18213E;
-    --line:#26305A;
-    --violet:#8B5CF6;
-    --violet-dim:#4C3592;
-    --cyan:#4FE0E8;
-    --signal:#FF3E9A;
-    --hi:#EEF1FF;
-    --mid:#A9B3DA;
-    --dim:#6E779F;
-    --radius:14px;
-    /* Package card light. Dark mode gets a bright cyan/violet arc on a dark
-       panel; light mode needs deeper, more saturated colours and a stronger
-       rim to stay visible against white. */
-    --rim-a:rgba(79,224,232,0.95);
-    --rim-b:rgba(139,92,246,0.95);
-    --glow-c:rgba(139,92,246,0.30);
-    --rim-strength:0.75;
-    --glow-strength:0.55;
-  }
-  :root[data-theme="light"]{
-    --rim-a:rgba(14,154,163,1);
-    --rim-b:rgba(124,76,237,1);
-    --glow-c:rgba(124,76,237,0.20);
-    --rim-strength:0.9;
-    --glow-strength:0.7;
-  }
-  *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;}
-  body{
-    background:var(--void);
-    color:var(--hi);
-    font-family:var(--font-main);
-    font-weight:500;
-    min-height:100vh;
-  }
-  ::selection{background:var(--violet);color:#fff;}
-
-  a{color:inherit;text-decoration:none;}
-
-  /* ---------- header ---------- */
-  header{
-    display:flex;align-items:center;justify-content:space-between;
-    padding:20px 48px;
-    border-bottom:1px solid var(--line);
-    position:sticky;top:0;z-index:30;
-    background:rgba(var(--void-rgb),0.85);
-    backdrop-filter:blur(10px);
-  }
-  .brand{display:flex;align-items:center;gap:10px;font-family:var(--font-main);font-weight:700;font-size:17px;letter-spacing:0.3px;}
-  .brand .mark{
-    width:32px;height:32px;border-radius:8px;
-    display:flex;align-items:center;justify-content:center;
-    overflow:hidden;background:#fff;
-  }
-  .brand .mark img{width:100%;height:100%;object-fit:contain;display:block;}
-  nav{display:flex;gap:34px;font-weight:600;font-size:15px;color:var(--mid);}
-  nav a.active{color:var(--hi);position:relative;}
-  nav a.active::after{content:"";position:absolute;left:0;right:0;bottom:-22px;height:2px;background:var(--violet);}
-  nav a:hover{color:var(--hi);}
-  .mobile-menu-btn{
-    display:none;background:none;border:1px solid var(--line);border-radius:8px;
-    color:var(--hi);font-size:18px;cursor:pointer;padding:6px 10px;line-height:1;
-  }
-  @media (max-width:900px){
-    header{padding:16px 20px;position:relative;}
-    nav{
-      display:none;position:absolute;top:100%;left:0;right:0;z-index:29;
-      flex-direction:column;gap:0;background:var(--panel);border-bottom:1px solid var(--line);
-      padding:8px 20px 14px;box-shadow:0 12px 24px rgba(0,0,0,0.35);
-    }
-    nav.mobile-open{display:flex;}
-    nav a{padding:13px 0;border-bottom:1px solid var(--line);}
-    nav a:last-child{border-bottom:none;}
-    nav a.active::after{display:none;}
-    .mobile-menu-btn{display:inline-flex;align-items:center;justify-content:center;}
-  }
-
-  /* ---------- admin toggle pill in header ---------- */
-  .admin-toggle{
-    display:none;align-items:center;gap:6px;
-    background:var(--panel);border:1px solid var(--line);border-radius:999px;
-    padding:8px 14px;font-size:12px;font-weight:700;letter-spacing:0.3px;cursor:pointer;color:var(--dim);
-    font-family:var(--font-main);
-  }
-  .admin-toggle:hover{border-color:var(--violet-dim);color:var(--hi);}
-  .admin-toggle.on{display:flex;background:linear-gradient(135deg,var(--violet),#6D3FE0);border-color:transparent;color:#fff;}
-
-  /* ---------- admin controls on package cards ---------- */
-  .card{position:relative;}
-  .card-admin-actions{display:none;gap:4px;position:absolute;top:8px;right:8px;z-index:2;}
-  .card-admin-actions.show{display:flex;}
-  .card-admin-actions button{
-    width:20px;height:20px;border-radius:6px;border:1px solid var(--line);background:var(--panel-raised);
-    color:var(--mid);cursor:pointer;font-size:10px;display:flex;align-items:center;justify-content:center;
-  }
-  .card-admin-actions button:hover{border-color:var(--violet-dim);color:var(--hi);}
-  .card-admin-actions button.del:hover{border-color:var(--signal);color:var(--signal);}
-  .add-card{
-    display:none;align-items:center;justify-content:center;flex-direction:column;gap:6px;
-    background:var(--panel);border:1.5px dashed var(--line);border-radius:var(--radius);
-    padding:18px 14px;text-align:center;cursor:pointer;color:var(--dim);font-weight:700;font-size:13px;
-  }
-  .add-card.show{display:flex;}
-  .add-card:hover{border-color:var(--violet-dim);color:var(--hi);}
-  .pass-edit{
-    display:none;width:24px;height:24px;border-radius:7px;border:1px solid var(--line);background:var(--panel-raised);
-    color:var(--mid);cursor:pointer;font-size:11px;align-items:center;justify-content:center;margin-left:auto;
-  }
-  .pass-edit.show{display:flex;}
-  .pass-edit:hover{border-color:var(--violet-dim);color:var(--hi);}
-
-  /* ---------- modal ---------- */
-  .modal-overlay{
-    display:none;position:fixed;inset:0;background:rgba(5,3,12,0.72);backdrop-filter:blur(4px);
-    z-index:100;align-items:center;justify-content:center;padding:20px;
-  }
-  .modal-overlay.show{display:flex;}
-  .modal{
-    background:var(--panel);border:1px solid var(--line);border-radius:16px;
-    width:100%;max-width:380px;max-height:90vh;overflow-y:auto;padding:26px 24px;
-    animation:modalPop .2s ease;
-  }
-  @keyframes modalPop{from{opacity:0;transform:translateY(10px) scale(.98);}to{opacity:1;transform:translateY(0) scale(1);}}
-  .modal h3{font-family:var(--font-main);font-weight:700;font-size:17px;margin:0 0 18px;}
-  .modal .field{margin-bottom:14px;}
-  .modal .field label{display:block;font-size:12.5px;color:var(--mid);margin-bottom:6px;font-weight:600;}
-  .modal .field input{
-    width:100%;background:var(--void);border:1px solid var(--line);border-radius:9px;
-    padding:10px 12px;color:var(--hi);font-family:var(--font-main);font-size:14px;font-weight:600;outline:none;
-  }
-  .modal .field input:focus{border-color:var(--violet);}
-  .modal-err{color:var(--signal);font-size:12.5px;margin:-6px 0 12px;display:none;}
-  .modal-err.show{display:block;}
-  .modal-actions{display:flex;gap:10px;margin-top:6px;}
-  .modal-actions button{
-    flex:1;padding:11px;border-radius:10px;font-weight:700;font-size:13.5px;cursor:pointer;border:none;
-    font-family:var(--font-main);
-  }
-  .modal-actions .save{background:var(--violet);color:#fff;}
-  .modal-actions .save:hover{background:#7C4CED;}
-  .modal-actions .save:disabled{background:var(--panel-raised);color:var(--dim);cursor:not-allowed;}
-  .modal-actions .cancel{background:var(--panel-raised);color:var(--mid);border:1px solid var(--line);}
-  .modal-actions .cancel:hover{color:var(--hi);}
-
-  /* ---------- hero ---------- */
-  .hero{padding:56px 48px 20px;}
-  .eyebrow{
-    font-family:var(--font-main);font-weight:600;font-size:12px;letter-spacing:2px;
-    color:var(--cyan);text-transform:uppercase;margin:0 0 14px;
-  }
-  h1{
-    font-family:var(--font-main);font-weight:800;font-size:44px;line-height:1.4;
-    margin:0 0 12px;letter-spacing:0.5px;
-    background:linear-gradient(180deg, var(--hi), var(--mid));
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-  }
-  .hero p{color:var(--mid);font-size:17px;max-width:540px;line-height:1.6;margin:0;}
-
-  /* ---------- layout ---------- */
-  .layout{
-    display:grid;grid-template-columns:1fr 380px;gap:28px;
-    padding:12px 48px 64px;align-items:start;
-  }
-  @media (max-width:1050px){ .layout{grid-template-columns:1fr;} }
-  @media (max-width:900px){ .hero{padding:40px 20px 10px;} .layout{padding:12px 20px 48px;} h1{font-size:32px;} }
-
-  /* ---------- tabs ---------- */
-  .tabs{display:flex;gap:8px;margin-bottom:22px;}
-  .tab{
-    font-family:var(--font-main);font-weight:700;font-size:14px;letter-spacing:0.5px;
-    padding:10px 18px;border-radius:10px;color:var(--dim);cursor:pointer;
-    border:1px solid var(--line);background:var(--panel);
-  }
-  .tab.active{color:var(--hi);border-color:var(--violet);background:var(--panel-raised);
-    box-shadow:0 0 0 1px var(--violet-dim) inset;}
-
-  .section{display:none;}
-  .section.active{display:block;animation:sectionFadeIn .35s ease;}
-  @keyframes sectionFadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
-
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
-  @media (max-width:640px){ .grid{grid-template-columns:repeat(2,1fr);} }
-
-  /* Animated angle for the rotating rim light. Declaring it with @property is
-     what makes a conic-gradient angle animatable at all; where that isn't
-     supported the gradient simply sits still and everything else is unchanged. */
-  @property --rim{ syntax:'<angle>'; initial-value:0deg; inherits:false; }
-
-  .card{
-    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
-    padding:18px 14px;text-align:center;cursor:pointer;position:relative;isolation:isolate;
-    transition:border-color .15s, transform .1s;
-    /* Scope layout/paint to each card so the browser doesn't have to
-       re-evaluate the whole grid while its masked pseudo-elements repaint —
-       this is what was making the grid feel sticky/janky while scrolling
-       on phones. */
-    contain:layout paint style;
-  }
-  /* Rim light — a bright arc travelling continuously around the border. The
-     two masks cut out the middle so only the 1px edge lights up. */
-  .card::before{
-    content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;
-    background:conic-gradient(from var(--rim),
-      transparent 0deg, transparent 200deg,
-      var(--rim-a) 285deg, var(--rim-b) 330deg, transparent 360deg);
-    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite:xor;
-            mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-            mask-composite:exclude;
-    animation:rimSpin 5s linear infinite;
-    opacity:var(--rim-strength);pointer-events:none;z-index:1;
-  }
-  /* Soft glow drifting behind the contents. Uses transform only, so it
-     animates on the compositor and stays smooth on phones. */
-  .card::after{
-    content:"";position:absolute;inset:0;border-radius:inherit;overflow:hidden;
-    background:radial-gradient(70px 70px at 50% 50%, var(--glow-c), transparent 70%);
-    animation:glowDrift 7s ease-in-out infinite;
-    opacity:var(--glow-strength);pointer-events:none;z-index:0;
-  }
-  .card > *{position:relative;z-index:2;}
-  .card:nth-child(3n+2)::before{animation-delay:-1.6s;}
-  .card:nth-child(3n+3)::before{animation-delay:-3.2s;}
-  .card:nth-child(3n+2)::after{animation-delay:-2.3s;}
-  .card:nth-child(3n+3)::after{animation-delay:-4.6s;}
-  @keyframes rimSpin{to{--rim:360deg;}}
-  @keyframes glowDrift{
-    0%,100%{transform:translate(-26%,-18%) scale(1);}
-    33%{transform:translate(28%,10%) scale(1.25);}
-    66%{transform:translate(-6%,24%) scale(0.95);}
-  }
-  .card:hover{border-color:var(--violet-dim);transform:translateY(-2px);}
-  .card:hover::before{opacity:1;animation-duration:2.2s;}
-  .card:hover::after{opacity:calc(var(--glow-strength) * 1.9);}
-  /* Respect a reduced-motion preference: keep the light, drop the movement. */
-  @media (prefers-reduced-motion:reduce){
-    .card::before,.card::after{animation:none;}
-  }
-  /* The rim-spin animates a custom property through a conic-gradient mask,
-     which is a paint-only (non-composited) animation — with a dozen cards
-     all spinning at once it competes with the browser for the main thread
-     during scroll and shows up as stutter on phones. Touch devices don't
-     get the hover effect this animation exists for anyway, so keep the
-     rim/glow static there and only animate on pointers that can hover. */
-  @media not all and (hover:hover) and (pointer:fine){
-    .card::before,.card::after{animation:none;}
-  }
-  .card.selected{
-    border-color:var(--violet);
-    box-shadow:0 0 0 1px var(--violet), 0 0 22px rgba(139,92,246,0.35);
-    background:var(--panel-raised);
-    animation:cardPop .25s ease;
-  }
-  .card.selected::before{opacity:1;animation-duration:2.6s;}
-  .card.selected::after{opacity:calc(var(--glow-strength) * 2.2);}
-  @keyframes cardPop{0%{transform:scale(.94);}100%{transform:scale(1);}}
-  .card .amt{font-family:var(--font-main);font-weight:800;font-size:21px;margin-bottom:10px;}
-  /* Package artwork + its shimmer. The wrapper is the positioning context
-     and clips the sweep; the sweep itself is masked to the artwork's own
-     alpha, so the light travels across the gem/box rather than across a
-     rectangle around it. */
-  .card .card-icon-wrap{
-    position:relative;display:inline-block;line-height:0;margin-bottom:8px;
-    filter:drop-shadow(0 3px 7px rgba(0,0,0,0.45));
-  }
-  .card .card-icon{
-    width:26px;height:26px;object-fit:contain;display:block;
-    animation:iconBreathe 4.2s ease-in-out infinite;
-  }
-  /* Diagonal highlight that sweeps across the artwork every few seconds. */
-  .card .card-icon-wrap::after{
-    content:"";position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(115deg,
-      transparent 38%, rgba(255,255,255,0.85) 50%, transparent 62%);
-    background-size:260% 260%;
-    -webkit-mask:url(assets/diamond-gem.png) center/contain no-repeat;
-            mask:url(assets/diamond-gem.png) center/contain no-repeat;
-    mix-blend-mode:screen;opacity:0.55;
-    animation:iconSheen 4.2s ease-in-out infinite;
-  }
-  /* Double-diamond cards mask the sweep to the treasure box instead. */
-  .card[data-group="double"] .card-icon-wrap::after{
-    -webkit-mask-image:url(assets/diamond-box.png);
-            mask-image:url(assets/diamond-box.png);
-  }
-  @keyframes iconSheen{
-    0%,100%{background-position:130% 130%;}
-    45%,55%{background-position:-30% -30%;}
-  }
-  @keyframes iconBreathe{
-    0%,100%{transform:scale(1);}
-    50%{transform:scale(1.05);}
-  }
-  @media (prefers-reduced-motion:reduce){
-    .card .card-icon{animation:none;}
-    .card .card-icon-wrap::after{animation:none;opacity:0;}
-  }
-  .card .price{font-size:15px;color:var(--cyan);font-weight:700;}
-  .card .badge{
-    position:absolute;top:-9px;left:10px;background:var(--signal);color:#fff;
-    font-size:10px;font-weight:700;padding:3px 7px;border-radius:6px;
-    font-family:var(--font-main);font-weight:600;
-  }
-
-  .pass-card{
-    display:flex;align-items:center;gap:14px;padding:16px;
-    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
-    cursor:pointer;margin-top:14px;
-  }
-  .pass-card.selected{border-color:var(--signal);box-shadow:0 0 22px rgba(255,62,154,0.3);}
-  .pass-card .icon{
-    width:52px;height:52px;flex-shrink:0;
-    display:flex;align-items:center;justify-content:center;
-  }
-  .pass-card .icon img{width:100%;height:100%;object-fit:contain;}
-  .pass-card .info{flex:1;}
-  .pass-card .name{font-weight:700;font-size:15px;}
-  .pass-card .price{color:var(--cyan);font-weight:700;font-size:14px;margin-top:2px;}
-
-  /* ---------- ticket (signature element) ---------- */
-  .ticket-wrap{position:sticky;top:96px;}
-  .ticket{
-    background:var(--panel);border:1px solid var(--line);border-radius:16px;
-    overflow:hidden;
-  }
-  .tg-link{
-    display:inline-flex;align-items:center;gap:8px;margin-top:14px;
-    padding:9px 16px;border-radius:999px;background:rgba(79,224,232,0.12);
-    border:1px solid var(--line);color:var(--cyan);font-weight:700;font-size:13px;
-    transition:border-color .15s, transform .15s;
-  }
-  .tg-link:hover{border-color:var(--cyan);transform:translateY(-1px);}
-  .ticket-head{padding:20px 22px 16px;border-bottom:1px dashed var(--line);}
-  .ticket-head .label{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:1.5px;font-family:var(--font-main);font-weight:600;}
-  .ticket-head h3{margin:6px 0 0;font-family:var(--font-main);font-weight:700;font-size:16px;}
-
-  .field{padding:16px 22px 0;}
-  .field label{display:block;font-size:13px;color:var(--mid);margin-bottom:6px;font-weight:600;}
-  .field input,.field select{
-    width:100%;background:var(--void);border:1px solid var(--line);border-radius:9px;
-    padding:11px 12px;color:var(--hi);font-family:var(--font-main);font-size:15px;font-weight:600;
-    outline:none;
-  }
-  .field input:focus{border-color:var(--violet);}
-  .field-row{display:flex;gap:10px;padding:16px 22px 0;}
-  .field-row .field{padding:0;flex:1;}
-
-  .ign-row{
-    display:flex;align-items:center;gap:8px;margin:10px 22px 0;padding:9px 12px;
-    background:var(--void);border:1px solid var(--line);border-radius:9px;
-    font-size:13px;font-weight:600;color:var(--mid);
-  }
-  .ign-row .ign-dot{width:7px;height:7px;border-radius:50%;background:var(--dim);flex-shrink:0;}
-  .ign-row.loading .ign-dot{background:var(--cyan);animation:pulse 1.1s ease-in-out infinite;}
-  .ign-row.found{border-color:var(--violet-dim);color:var(--hi);}
-  .ign-row.found .ign-dot{background:var(--violet);}
-  .ign-row.error{border-color:rgba(255,62,154,0.4);color:var(--signal);}
-  .ign-row.error .ign-dot{background:var(--signal);}
-
-  .perforation{
-    position:relative;height:0;margin:18px 0;
-  }
-  .perforation::before{
-    content:"";position:absolute;left:0;right:0;top:0;
-    border-top:1.5px dashed var(--line);
-  }
-  .perforation .notch{
-    position:absolute;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--void);
-  }
-  .perforation .notch.l{left:-9px;}
-  .perforation .notch.r{right:-9px;}
-
-  .summary-row{
-    display:flex;align-items:center;justify-content:space-between;
-    padding:0 22px;font-size:14px;color:var(--mid);margin-bottom:10px;
-  }
-  .summary-row .val{color:var(--hi);font-weight:700;}
-  .summary-empty{padding:0 22px;font-size:13px;color:var(--dim);font-style:italic;}
-
-  .pay-options{display:flex;gap:8px;padding:0 22px;margin-top:6px;}
-  .pay-chip{
-    flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;
-    padding:10px 4px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:11px;font-weight:700;color:var(--mid);
-  }
-  .pay-chip.selected{border-color:var(--cyan);color:var(--hi);box-shadow:0 0 0 1px var(--cyan) inset;}
-  .pay-chip .swatch{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff;}
-  .pay-chip .swatch img{width:100%;height:100%;object-fit:contain;display:block;}
-
-  .proof-panel{display:none;margin:16px 22px 0;padding:14px;background:var(--void);border:1px solid var(--line);border-radius:12px;}
-  .proof-panel.show{display:block;}
-
-  .transfer-info{
-    display:flex;align-items:center;gap:12px;
-    margin-bottom:14px;padding:12px 14px;border-radius:10px;
-    background:linear-gradient(135deg, rgba(139,92,246,0.14), rgba(79,224,232,0.08));
-    border:1px solid var(--violet-dim);
-  }
-  .transfer-info.pop{animation:transferPop .45s cubic-bezier(.34,1.56,.64,1);}
-  @keyframes transferPop{
-    0%{opacity:0;transform:translateY(-6px) scale(.97);}
-    60%{opacity:1;transform:translateY(1px) scale(1.01);}
-    100%{opacity:1;transform:translateY(0) scale(1);}
-  }
-  .transfer-info .t-icon{
-    width:36px;height:36px;border-radius:9px;overflow:hidden;background:#fff;flex-shrink:0;
-    display:flex;align-items:center;justify-content:center;
-  }
-  .transfer-info .t-icon img{width:100%;height:100%;object-fit:contain;display:block;}
-  .transfer-info .t-body{flex:1;min-width:0;}
-  .transfer-info .t-name{font-family:var(--font-main);font-size:14.5px;font-weight:800;color:var(--hi);line-height:1.35;}
-  .transfer-info .t-num{font-family:var(--font-main);font-size:13px;font-weight:600;color:var(--mid);letter-spacing:0.2px;margin-top:1px;}
-  .transfer-info .t-copy{
-    flex-shrink:0;width:34px;height:34px;border-radius:9px;
-    background:var(--panel-raised);border:1px solid var(--line);color:var(--mid);
-    cursor:pointer;transition:transform .15s,background .15s,color .15s;
-    display:flex;align-items:center;justify-content:center;font-size:14px;
-  }
-  .transfer-info .t-copy:hover{transform:translateY(-1px);border-color:var(--violet-dim);color:var(--hi);}
-  .transfer-info .t-copy.copied{background:#2AA96C;border-color:transparent;color:#fff;}
-  @media (prefers-reduced-motion:reduce){ .transfer-info.pop{animation:none;} }
-
-  .proof-recap{
-    display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:14px;padding:10px 12px;
-    background:var(--panel);border-radius:9px;font-size:12px;color:var(--dim);
-  }
-  .proof-recap b{color:var(--hi);font-weight:700;}
-
-  .proof-field{margin-bottom:12px;}
-  .proof-field label{display:block;font-size:13px;color:var(--mid);margin-bottom:6px;font-weight:600;}
-  .proof-field input[type="text"]{
-    width:100%;background:var(--panel);border:1px solid var(--line);border-radius:9px;
-    padding:11px 12px;color:var(--hi);font-family:var(--font-main);font-size:15px;font-weight:600;outline:none;
-  }
-  .proof-field input[type="text"]:focus{border-color:var(--violet);}
-
-  .upload-box{
-    display:flex;align-items:center;gap:12px;
-    border:1.5px dashed var(--line);border-radius:10px;padding:12px;cursor:pointer;
-    background:var(--panel);transition:border-color .15s;
-  }
-  .upload-box:hover{border-color:var(--violet-dim);}
-  .upload-box.has-file{border-style:solid;border-color:var(--violet);}
-  .upload-box .thumb{
-    width:44px;height:44px;border-radius:8px;background:var(--panel-raised);
-    display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;font-size:18px;
-  }
-  .upload-box .thumb img{width:100%;height:100%;object-fit:cover;}
-  .upload-box .txt{font-size:13px;color:var(--mid);font-weight:600;}
-  .upload-box .txt small{display:block;color:var(--dim);font-weight:500;margin-top:2px;}
-
-  .total-row{
-    display:flex;align-items:baseline;justify-content:space-between;
-    padding:16px 22px;margin-top:12px;border-top:1px solid var(--line);
-  }
-  .total-row .t-label{font-size:13px;color:var(--dim);text-transform:uppercase;letter-spacing:1.5px;}
-  .total-row .t-val{font-family:var(--font-main);font-weight:700;font-size:22px;color:var(--cyan);}
-
-  .submit-btn{
-    display:block;width:calc(100% - 44px);margin:0 22px 22px;padding:14px;
-    background:var(--violet);color:#fff;border:none;border-radius:10px;
-    font-family:var(--font-main);font-weight:700;font-size:15px;letter-spacing:0.5px;cursor:pointer;
-  }
-  .submit-btn:disabled{background:var(--panel-raised);color:var(--dim);cursor:not-allowed;}
-  .submit-btn:not(:disabled):hover{background:#7C4CED;}
-
-  /* ---------- status stepper ---------- */
-  .status{display:none;padding:6px 22px 22px;}
-  .status.show{display:block;}
-  .order-code{
-    font-family:var(--font-main);font-weight:700;font-size:13px;color:var(--cyan);
-    background:var(--void);border:1px solid var(--line);border-radius:8px;
-    padding:8px 10px;margin-bottom:16px;text-align:center;letter-spacing:1px;
-  }
-  .step{display:flex;gap:12px;position:relative;padding-bottom:22px;}
-  .step:last-child{padding-bottom:0;}
-  .step::before{
-    content:"";position:absolute;left:9px;top:22px;bottom:0;width:1.5px;background:var(--line);
-  }
-  .step:last-child::before{display:none;}
-  .step .dot{
-    width:20px;height:20px;border-radius:50%;flex-shrink:0;
-    background:var(--panel-raised);border:1.5px solid var(--line);
-    display:flex;align-items:center;justify-content:center;
-    z-index:1;
-  }
-  .step.done .dot{background:var(--violet);border-color:var(--violet);animation:dotPop .3s ease;}
-  @keyframes dotPop{0%{transform:scale(.5);}70%{transform:scale(1.2);}100%{transform:scale(1);}}
-  .step.active .dot{border-color:var(--signal);}
-  .step.active .dot::after{
-    content:"";width:8px;height:8px;border-radius:50%;background:var(--signal);
-    animation:pulse 1.1s ease-in-out infinite;
-  }
-  @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(1.4);}}
-  .step .text{padding-top:1px;}
-  .step .t-title{font-size:14px;font-weight:700;color:var(--hi);}
-  .step:not(.done):not(.active) .t-title{color:var(--dim);}
-  .step .t-sub{font-size:12px;color:var(--dim);margin-top:2px;}
-
-  .new-order{
-    display:block;text-align:center;font-size:13px;color:var(--mid);
-    padding:0 22px 20px;text-decoration:underline;cursor:pointer;
-  }
-
-  /* ---------- voucher (pops up over the current screen once confirmed) ---------- */
-  .voucher-modal{position:relative;width:100%;max-width:380px;animation:modalPop .2s ease;}
-  .voucher-close{
-    position:absolute;top:-14px;right:-14px;width:32px;height:32px;border-radius:50%;
-    background:var(--panel-raised);border:1px solid var(--line);color:var(--hi);
-    display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;z-index:2;
-  }
-  .voucher-close:hover{border-color:var(--violet);color:var(--violet);}
-  .voucher{
-    background:var(--void);border:1px solid var(--line);border-radius:16px;overflow:hidden;
-  }
-  .voucher-top{padding:18px 20px 14px;display:flex;align-items:center;justify-content:space-between;}
-  .voucher-brand{display:flex;align-items:center;gap:8px;}
-  .voucher-brand img{width:24px;height:24px;object-fit:contain;border-radius:6px;}
-  .voucher-brand .name{font-size:13px;font-weight:700;color:var(--hi);font-family:var(--font-main);}
-  .voucher-brand .url{font-size:10px;color:var(--dim);}
-  .voucher-tag{
-    font-size:10px;font-weight:600;color:var(--cyan);background:rgba(79,224,232,0.12);
-    padding:4px 10px;border-radius:999px;letter-spacing:0.5px;text-transform:uppercase;
-  }
-  .voucher-status{padding:2px 20px 16px;text-align:center;}
-  .voucher-check{
-    width:40px;height:40px;border-radius:50%;background:rgba(139,92,246,0.15);
-    display:flex;align-items:center;justify-content:center;margin:4px auto 10px;
-    color:var(--violet);font-size:18px;font-weight:700;
-  }
-  .voucher-status .sub{font-size:12px;color:var(--mid);margin-bottom:4px;}
-  .voucher-code{
-    font-family:var(--font-main);font-weight:700;font-size:21px;color:var(--hi);letter-spacing:1px;
-  }
-  .voucher-perf{position:relative;height:1px;margin:0;border-top:1.5px dashed var(--line);}
-  .voucher-perf .notch{
-    position:absolute;top:-11px;width:22px;height:22px;border-radius:50%;background:var(--void);
-  }
-  .voucher-perf .notch.l{left:-12px;} .voucher-perf .notch.r{right:-12px;}
-  .voucher-details{padding:16px 20px 0;}
-  .voucher-grid{display:grid;grid-template-columns:1fr;font-family:var(--font-main);}
-  .voucher-item{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;font-size:12px;}
-  .voucher-item .k{color:var(--dim);}
-  .voucher-item .v{color:var(--hi);font-weight:600;text-align:right;}
-  .voucher-foot{
-    margin:16px 20px 0;border-top:1px solid var(--line);
-    padding:16px 20px 18px;display:flex;align-items:center;gap:14px;
-  }
-  .voucher-qr{
-    width:64px;height:64px;background:var(--hi);border-radius:8px;flex-shrink:0;
-    overflow:hidden;line-height:0;
-  }
-  .voucher-qr canvas,.voucher-qr img{width:100% !important;height:100% !important;display:block;}
-  .voucher-foot .note{font-size:10px;color:var(--dim);line-height:1.5;}
-  .voucher-save{
-    display:block;width:100%;margin-top:12px;padding:10px;text-align:center;
-    font-size:12px;font-weight:700;color:var(--violet);background:transparent;
-    border:1px solid var(--line);border-radius:10px;cursor:pointer;font-family:var(--font-main);
-  }
-  .voucher-save:hover{border-color:var(--violet);}
-
-  /* Wider screens get a roomier receipt: bigger card, two-column detail
-     grid (label stacked over value, like a real printed receipt), and
-     larger code/logo/QR so the popup doesn't look stretched-thin and
-     lost in the middle of a big monitor. */
-  @media (min-width:700px){
-    .voucher-modal{max-width:460px;}
-    .voucher-brand img{width:30px;height:30px;}
-    .voucher-brand .name{font-size:14px;}
-    .voucher-code{font-size:27px;}
-    .voucher-check{width:46px;height:46px;font-size:20px;}
-    .voucher-grid{grid-template-columns:1fr 1fr;column-gap:28px;}
-    .voucher-item{flex-direction:column;align-items:flex-start;gap:3px;padding:9px 0;}
-    .voucher-item .v{text-align:left;font-size:14px;}
-    .voucher-item.full{
-      grid-column:1 / -1;flex-direction:row;align-items:center;justify-content:space-between;
-      border-top:1px solid var(--line);margin-top:2px;padding-top:12px;
-    }
-    .voucher-foot{padding:18px 22px 22px;gap:18px;}
-    .voucher-qr{width:88px;height:88px;}
-    .voucher-foot .note{font-size:11px;}
-  }
-
-  footer{
-    display:flex;justify-content:space-between;padding:26px 48px;
-    border-top:1px solid var(--line);color:var(--dim);font-size:13px;
-  }
-  @media (max-width:640px){ footer{flex-direction:column;gap:8px;padding:22px 20px;} }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Top up MLBB Diamonds — Zenith Esports</title>
+<meta name="description" content="Choose a Mobile Legends diamond package, enter your Player ID and Zone ID, and pay with KBZ Pay, Wave Pay or AYA Pay. Every order is verified by our team.">
+<meta name="theme-color" content="#F5F5F7">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Zenith Esports">
+<meta property="og:title" content="Top up MLBB Diamonds — Zenith Esports">
+<meta property="og:description" content="Choose a Mobile Legends diamond package, enter your Player ID and Zone ID, and pay with KBZ Pay, Wave Pay or AYA Pay. Every order is verified by our team.">
+<meta property="og:image" content="assets/img/diamond-hero.png">
+<script>(function(d){d.classList.add('js');try{var l=localStorage.getItem('zenith-lang');if(l)d.setAttribute('data-lang',l);}catch(e){}var t=null;try{t=localStorage.getItem('zenith-theme');}catch(e){}var dark=t==='dark'||(t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);d.setAttribute('data-theme',dark?'dark':'light');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dark?'#000000':'#F5F5F7');})(document.documentElement);</script>
+<link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/zenith.css">
 </head>
 <body>
-
-<header>
-  <a class="brand" href="/" id="brand-link"><span class="mark"><img src="assets/zenith-logo.png" alt="Zenith Esports"></span>ZENITH ESPORTS</a>
-  <nav>
-    <a href="/" data-i18n="nav.home">Home</a>
-    <a href="/tournament" data-i18n="nav.tournament">Tournament</a>
-    <a href="/diamond-plan" class="active" data-i18n="nav.diamond">Diamond</a>
-    <a href="/news" data-i18n="nav.news">News</a>
-    <a href="/customer-service" data-i18n="nav.service">Customer Service</a>
-  </nav>
-  <div class="hdr-controls">
-    <button type="button" class="admin-toggle" id="admin-toggle">
-      <span id="admin-toggle-label" data-i18n="tournament.admin.locked">Admin</span>
-    </button>
-    <div class="lang-switch" role="group" aria-label="Language">
-      <div class="pill"></div>
-      <button type="button" data-lang="mm">MM</button>
-      <button type="button" data-lang="en">EN</button>
-      <button type="button" data-lang="th">TH</button>
+<a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
+<header class="site-header" id="site-header">
+  <div class="container hdr-inner">
+    <a class="brand" href="/" id="brand-link" aria-label="Zenith Esports">
+      <img class="logo-l" src="assets/img/zenith-mark-black.png" alt="" width="21" height="24"><img class="logo-d" src="assets/img/zenith-mark-white.png" alt="" width="21" height="24"><span>Zenith</span>
+    </a>
+    <nav class="main-nav" id="main-nav" aria-label="Main">
+      <a href="/" data-i18n="nav.home">Home</a>
+      <a href="/diamond-plan" data-i18n="nav.topup">Top up</a>
+      <a href="/order-status" data-i18n="tab.orders">Orders</a>
+      <a href="/tournament" data-i18n="nav.tournament">Tournaments</a>
+      <a href="/news" data-i18n="nav.news">News</a>
+      <a href="/customer-service" data-i18n="nav.service">Support</a>
+    </nav>
+    <div class="hdr-actions">
+      <button type="button" class="admin-toggle" id="admin-toggle"><span id="admin-toggle-label">Admin</span></button>
+      <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria="more.language">
+        <button type="button" data-lang="mm" aria-label="မြန်မာ">MM</button>
+        <button type="button" data-lang="en" aria-label="English">EN</button>
+        <button type="button" data-lang="th" aria-label="ไทย">TH</button>
+      </div>
+      <button type="button" class="icon-btn theme-btn" id="theme-btn" aria-label="Dark mode">
+        <svg class="zi ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="zi ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+      </button>
+      <a class="icon-btn hdr-track" href="/order-status" data-i18n-aria="nav.track" data-i18n-title="nav.track" aria-label="Track order" title="Track order"><span data-icon="receipt"></span></a>
     </div>
-    <button type="button" class="theme-toggle" aria-label="Toggle light / dark mode">
-      <span class="icon-wrap">
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><g class="ray"><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></g></svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.7 15.2A8.5 8.5 0 1 1 8.8 3.3a7 7 0 0 0 11.9 11.9Z"/></svg>
-      </span>
-    </button>
   </div>
-  <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu">☰</button>
 </header>
 
-<div class="hero reveal">
-  <p class="eyebrow" data-i18n="diamond.eyebrow">Top-up center</p>
-  <h1 data-i18n="diamond.title">Diamond Plan</h1>
-  <p data-i18n="diamond.desc">Pick a pack, enter your game ID, and pay. Our team confirms every order on Telegram before diamonds are sent — usually within minutes.</p>
-</div>
-
-<div class="layout">
-
-  <div class="left">
-    <div class="tabs">
-      <div class="tab active" data-tab="diamond" data-i18n="diamond.tab.diamond">Diamond</div>
-      <div class="tab" data-tab="double" data-i18n="diamond.tab.double">Double diamond</div>
+<main id="main" class="shop-page">
+  <section class="page-head">
+    <div class="container">
+      <h1 data-i18n="shop.title">Top up diamonds</h1>
+      <p class="lead" data-i18n="shop.lead">Choose a package, enter your Player ID and Zone ID, then pay with your mobile wallet. Our team confirms every order before diamonds are sent.</p>
+      <ol class="flow" id="flow" aria-label="Order progress">
+        <li data-step="package" data-i18n="flow.package">Package</li>
+        <li data-step="account" data-i18n="flow.account">Account</li>
+        <li data-step="payment" data-i18n="flow.payment">Payment</li>
+        <li data-step="confirm" data-i18n="flow.confirm">Confirmation</li>
+      </ol>
     </div>
+  </section>
 
-    <div class="section active" id="section-diamond">
-      <div class="grid reveal-stagger" id="grid-diamond"></div>
-    </div>
+  <div class="container shop">
+    <!-- ============ PACKAGES ============ -->
+    <div class="shop-main">
+      <div class="shop-tools">
+        <div class="segmented" role="tablist" data-i18n-aria="shop.tabs" aria-label="Package type">
+          <button type="button" role="tab" id="tab-diamond" data-tab="diamond" aria-controls="panel-diamond" aria-selected="true" data-i18n="shop.tab.diamond">Diamonds</button>
+          <button type="button" role="tab" id="tab-double" data-tab="double" aria-controls="panel-double" aria-selected="false" tabindex="-1" data-i18n="shop.tab.double">Double diamonds</button>
+          <button type="button" role="tab" id="tab-pass" data-tab="pass" aria-controls="panel-pass" aria-selected="false" tabindex="-1" data-i18n="shop.tab.pass">Weekly pass</button>
+        </div>
+        <span class="shop-hint" data-i18n="shop.hint">Prices in Kyat</span>
+      </div>
+      <div class="acct-strip" id="acct-strip" hidden></div>
 
-    <div class="section" id="section-double">
-      <div class="grid reveal-stagger" id="grid-double"></div>
-      <div class="pass-card" id="pass-card">
-        <div class="icon">
-          <img src="assets/weekly-pass.png" alt="">
-        </div>
-        <div class="info">
-          <div class="name"><span data-i18n="diamond.passcard.name">Weekly pass</span></div>
-          <div class="price" id="pass-price">35,000 Ks</div>
-        </div>
-        <button type="button" class="pass-edit" id="pass-edit-btn" title="Edit price">✏️</button>
+      <div class="tab-panel-shop" id="panel-diamond" role="tabpanel" aria-labelledby="tab-diamond">
+        <div class="pack-grid" id="grid-diamond" aria-live="polite"></div>
+      </div>
+
+      <div class="tab-panel-shop" id="panel-double" role="tabpanel" aria-labelledby="tab-double" hidden>
+        <p class="notice notice-blue" style="margin-bottom:16px"><span data-icon="info"></span><span data-i18n="shop.double.note">Double diamonds apply to each package's first purchase on your account. The bonus arrives together with the diamonds.</span></p>
+        <div class="pack-grid" id="grid-double"></div>
+      </div>
+
+      <div class="tab-panel-shop" id="panel-pass" role="tabpanel" aria-labelledby="tab-pass" hidden>
+        <article class="pass" id="pass-card">
+          <div class="pack-media"><img src="assets/img/gem-d.webp" alt="" width="306" height="266"></div>
+          <div>
+            <h3 data-i18n="shop.pass.title">Weekly Diamond Pass</h3>
+            <p data-i18n="shop.pass.text">Claim diamonds every day for seven days. Great value if you log in daily.</p>
+            <div class="pack-meta"><span class="pack-bonus" id="pass-tag">+445%</span></div>
+          </div>
+          <div class="pass-price">
+            <button type="button" class="pass-edit" id="pass-edit-btn" data-i18n-aria="admin.editprice" aria-label="Edit price"><span data-icon="edit"></span></button>
+            <b id="pass-price">35,000 Ks</b>
+            <span class="pack-check"><span data-icon="check"></span></span>
+          </div>
+          <button type="button" class="pack-hit" id="pass-hit" aria-pressed="false" data-i18n-aria="shop.pass.select" aria-label="Select the Weekly Diamond Pass"></button>
+        </article>
       </div>
     </div>
+
+    <!-- ============ CHECKOUT ============ -->
+    <div class="sheet-scrim" id="sheet-scrim"></div>
+    <aside class="checkout" id="checkout" data-i18n-aria="co.aria" aria-label="Checkout">
+      <div class="sheet-head">
+        <h2 id="sheet-title" data-i18n="shop.sheet.title">Checkout</h2>
+        <button type="button" class="icon-btn" id="sheet-close" data-i18n-aria="shop.sheet.close" aria-label="Close checkout"><span data-icon="close"></span></button>
+      </div>
+      <div class="co" id="co">
+        <div class="notice notice-warn" id="mode-notice" hidden></div>
+
+        <div class="co-sec" id="sec-package">
+          <div class="co-title"><span class="n">1</span><span data-i18n="co.package">Package</span></div>
+          <div id="co-summary"></div>
+        </div>
+
+        <form class="co-sec is-current" id="sec-account" novalidate>
+          <div class="co-title"><span class="n">2</span><span data-i18n="co.account">Player account</span>
+            <button type="button" class="co-edit" id="account-edit" data-i18n="co.change">Change</button></div>
+          <div class="co-body" id="account-body">
+            <div class="field-row">
+              <div class="field">
+                <label for="game-id" data-i18n="co.playerid">Player ID</label>
+                <input id="game-id" name="gameId" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="812394021" aria-describedby="game-id-err">
+                <div class="field-error" id="game-id-err" role="alert"></div>
+              </div>
+              <div class="field">
+                <label for="server-id" data-i18n="co.zoneid">Zone ID</label>
+                <input id="server-id" name="serverId" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="2891" aria-describedby="server-id-err">
+                <div class="field-error" id="server-id-err" role="alert"></div>
+              </div>
+            </div>
+            <div class="ign-row" id="ign-row" aria-live="polite"><span class="dot"></span><span id="ign-text"></span></div>
+            <div class="field">
+              <label for="email-input"><span data-i18n="co.email">Email for your voucher</span> <span class="opt" data-i18n="co.optional">(optional)</span></label>
+              <input id="email-input" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="you@gmail.com" aria-describedby="email-err email-hint">
+              <div class="field-error" id="email-err" role="alert"></div>
+              <p class="field-hint" id="email-hint" data-i18n="co.email.hint">We email your voucher here once the payment is confirmed.</p>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" id="account-continue" data-i18n="co.continue">Continue</button>
+            <p class="co-fine"><span data-icon="lock"></span><span data-i18n="co.nopassword">We only need these two numbers. Never share your game password.</span></p>
+          </div>
+          <div class="co-done-line" id="account-done" hidden></div>
+        </form>
+
+        <div class="co-sec is-locked" id="sec-payment">
+          <div class="co-title"><span class="n">3</span><span data-i18n="co.payment">Payment</span></div>
+          <div class="co-body">
+            <div id="pay-groups"></div>
+            <div id="xfer"></div>
+            <div id="proof" hidden style="margin-top:18px">
+              <div class="field">
+                <label for="sender-number" data-i18n="co.sender.phone">Phone number you paid from</label>
+                <input id="sender-number" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="09xxxxxxxxx" aria-describedby="sender-number-err">
+                <div class="field-error" id="sender-number-err" role="alert"></div>
+              </div>
+              <div class="field">
+                <label for="sender-name" data-i18n="co.sender.name">Name on the transfer</label>
+                <input id="sender-name" type="text" autocomplete="name" maxlength="60" data-i18n-placeholder="co.sender.name.ph" placeholder="e.g. Aung Aung" aria-describedby="sender-name-err">
+                <div class="field-error" id="sender-name-err" role="alert"></div>
+              </div>
+              <div class="field" style="margin-bottom:0">
+                <span class="label" id="shot-label" data-i18n="co.screenshot">Payment screenshot</span>
+                <label class="upload" id="upload-box" for="screenshot-input">
+                  <span class="thumb" id="upload-thumb"><span data-icon="upload"></span></span>
+                  <span class="txt" id="upload-text"><span data-i18n="co.screenshot.add">Add screenshot</span><small data-i18n="co.screenshot.sub">JPG or PNG, up to 8 MB</small></span>
+                </label>
+                <input type="file" id="screenshot-input" accept="image/*" class="sr-only" aria-labelledby="shot-label">
+                <div class="field-error" id="screenshot-err" role="alert"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="co-sec" id="sec-total">
+          <div class="co-total"><span data-i18n="co.total">Total</span><b id="total-val" class="tnum">0 Ks</b></div>
+          <button type="button" class="btn btn-primary btn-lg btn-block" id="submit-btn" style="margin-top:16px" disabled data-i18n="co.submit">Send for verification</button>
+          <p class="field-hint" id="submit-hint" style="text-align:center"></p>
+          <div class="field-error" id="submit-err" role="alert" style="justify-content:center"></div>
+        </div>
+
+        <div class="co-sec" id="sec-result" hidden>
+          <div class="co-title"><span class="n on">4</span><span data-i18n="co.result">Order sent</span></div>
+          <div id="order-view" aria-live="polite"></div>
+          <div style="display:grid;gap:10px;margin-top:20px">
+            <a class="btn btn-outline btn-block" id="track-link" href="/order-status" data-i18n="co.track">Open order tracking</a>
+            <button type="button" class="btn btn-secondary btn-block" id="new-order" data-i18n="co.neworder">Start a new order</button>
+          </div>
+        </div>
+      </div>
+    </aside>
   </div>
 
-  <div class="ticket-wrap">
-    <div class="ticket">
-      <div class="ticket-head">
-        <div class="label" data-i18n="diamond.ticket.label">Order ticket</div>
-        <h3 data-i18n="diamond.ticket.title">Enter your account</h3>
-      </div>
-
-      <div class="field-row">
-        <div class="field">
-          <label for="game-id" data-i18n="diamond.field.gameid">Game ID</label>
-          <input id="game-id" type="text" placeholder="e.g. 812394021" inputmode="numeric">
+  <!-- ============ PROMOTION ============ -->
+  <section class="section-tight" id="promotions" style="padding-top:0">
+    <div class="container">
+      <div class="promo">
+        <div class="promo-copy">
+          <h2><span class="line" data-i18n="promo.l1">More Diamonds.</span><span class="line" data-i18n="promo.l2">More Value.</span></h2>
+          <p data-i18n="promo.text">Discover exclusive top-up offers.</p>
+          <div class="promo-offers">
+            <span data-i18n="promo.offer.double">Double diamonds on first top-up</span>
+            <span data-i18n="promo.offer.pass">Weekly Diamond Pass</span>
+          </div>
+          <button type="button" class="btn btn-white btn-lg" id="promo-cta" data-i18n="promo.cta">See offers</button>
         </div>
-        <div class="field">
-          <label for="server-id" data-i18n="diamond.field.server">Server</label>
-          <input id="server-id" type="text" placeholder="e.g. 2891">
-        </div>
+        <div class="promo-visual"><img src="assets/img/gift.webp" alt="" width="760" height="650" loading="lazy"></div>
       </div>
+    </div>
+  </section>
 
-      <div class="field">
-        <label for="email-input" data-i18n="diamond.field.email">Email (voucher will be sent here)</label>
-        <input id="email-input" type="email" placeholder="e.g. you@gmail.com" inputmode="email">
+  <section class="section" id="faq">
+    <div class="container faq-grid">
+      <div class="faq-aside">
+        <h2 data-i18n="faq.title">Questions, answered</h2>
+        <p class="lead" data-i18n="faq.text">Can't find what you need? Our team replies on Telegram and Viber.</p>
+        <a class="btn btn-secondary" href="/customer-service" data-i18n="faq.contact">Contact support</a>
       </div>
-
-      <div class="ign-row" id="ign-row" style="display:none;">
-        <span class="ign-dot"></span>
-        <span id="ign-text">Checking account…</span>
+      <div class="faq-list" data-accordion>
+        <details><summary><span data-i18n="faq.q1">Where do I find my Player ID and Zone ID?</span><span class="pm"></span></summary><p class="ans" data-i18n="faq.a1">Open Mobile Legends and tap your avatar in the top-left corner. The long number is your Player ID and the number in brackets is your Zone ID.</p></details>
+        <details><summary><span data-i18n="faq.q2">How long does a top-up take?</span><span class="pm"></span></summary><p class="ans" data-i18n="faq.a2">Most orders are confirmed within minutes of receiving your payment screenshot. It can take longer late at night or during big events.</p></details>
+        <details><summary><span data-i18n="faq.q5">I entered the wrong ID. What now?</span><span class="pm"></span></summary><p class="ans" data-i18n="faq.a5">Message support with your order number straight away. If the order has not been confirmed yet, we can correct it.</p></details>
+        <details><summary><span data-i18n="faq.q4">Do you need my game password?</span><span class="pm"></span></summary><p class="ans" data-i18n="faq.a4">No. We only need your Player ID and Zone ID. Never share your password with anyone, including us.</p></details>
       </div>
+    </div>
+  </section>
+</main>
 
-      <div class="perforation"><div class="notch l"></div><div class="notch r"></div></div>
-
-      <div class="summary-row" id="summary-row" style="display:none;">
-        <span>Package</span><span class="val" id="summary-val">—</span>
-      </div>
-      <div class="summary-empty" id="summary-empty" data-i18n="diamond.summary.empty">No package selected yet — choose one on the left.</div>
-
-      <div class="field" style="margin-top:6px;">
-        <label data-i18n="diamond.field.payment">Payment method</label>
-      </div>
-      <div class="pay-options">
-        <div class="pay-chip" data-pay="KBZ Pay"><div class="swatch"><img src="assets/kbz-pay.png" alt="KBZ Pay"></div>KBZ Pay</div>
-        <div class="pay-chip" data-pay="Wave Pay"><div class="swatch"><img src="assets/wave-money.png" alt="Wave Pay"></div>Wave Pay</div>
-        <div class="pay-chip" data-pay="AYA Pay"><div class="swatch"><img src="assets/aya-pay.png" alt="AYA Pay"></div>AYA Pay</div>
-      </div>
-
-      <div class="proof-panel" id="proof-panel">
-        <div id="transfer-info"></div>
-
-        <div class="proof-recap" id="proof-recap"></div>
-
-        <div class="proof-field">
-          <label for="sender-number" data-i18n="diamond.field.sender">Phone number you sent from</label>
-          <input id="sender-number" type="text" placeholder="e.g. 09xxxxxxxxx" inputmode="tel">
-        </div>
-
-        <div class="proof-field">
-          <label for="sender-name" data-i18n="diamond.field.sender.name">Your name (as sent on the transfer)</label>
-          <input id="sender-name" type="text" placeholder="e.g. Aung Aung">
-        </div>
-
-        <div class="proof-field">
-          <label data-i18n="diamond.field.screenshot">Payment screenshot</label>
-          <label class="upload-box" id="upload-box" for="screenshot-input">
-            <div class="thumb" id="upload-thumb">📎</div>
-            <div class="txt" id="upload-text"><span data-i18n="diamond.field.screenshot.tap">Tap to add a screenshot</span><small data-i18n="diamond.field.screenshot.sub">Proof of your transfer</small></div>
-          </label>
-          <input type="file" id="screenshot-input" accept="image/*" style="display:none;">
+<footer class="site-footer">
+  <div class="container">
+    <div class="ft-grid">
+      <div class="ft-brand">
+        <a class="brand" href="/"><img class="logo-l" src="assets/img/zenith-mark-black.png" alt="" width="22" height="25"><img class="logo-d" src="assets/img/zenith-mark-white.png" alt="" width="22" height="25"><span>Zenith Esports</span></a>
+        <p data-i18n="footer.about">MLBB diamond top-ups and community tournaments, run by Zenith Esports since 2026.</p>
+        <div class="ft-contact">
+          <a data-contact="telegram" href="#" target="_blank" rel="noopener"><img src="assets/telegram-icon.png" alt="" width="26" height="26">Telegram</a>
+          <a data-contact="viber" href="#"><img src="assets/viber-icon.png" alt="" width="26" height="26">Viber</a>
         </div>
       </div>
-
-      <div class="total-row">
-        <span class="t-label" data-i18n="diamond.total">Total</span>
-        <span class="t-val" id="total-val">0 Ks</span>
+      <div class="ft-col">
+        <h4 data-i18n="footer.store">Store</h4>
+        <ul>
+          <li><a href="/diamond-plan" data-i18n="footer.topup">Top up diamonds</a></li>
+          <li><a href="/diamond-plan?tab=double" data-i18n="footer.promotions">Promotions</a></li>
+          <li><a href="/#how" data-i18n="footer.how">How it works</a></li>
+          <li><a href="/order-status" data-i18n="footer.track">Track an order</a></li>
+        </ul>
       </div>
-
-      <button class="submit-btn" id="submit-btn" disabled data-i18n="diamond.submit">Send for verification</button>
-
-      <div class="status" id="status">
-        <div class="order-code" id="order-code"></div>
-        <div class="step done">
-          <div class="dot"></div>
-          <div class="text"><div class="t-title" data-i18n="diamond.step.placed.title">Order placed</div><div class="t-sub" data-i18n="diamond.step.placed.sub">Your details were submitted</div></div>
-        </div>
-        <div class="step" id="step-telegram">
-          <div class="dot"></div>
-          <div class="text"><div class="t-title" data-i18n="diamond.step.telegram.title">Sent to Telegram</div><div class="t-sub" data-i18n="diamond.step.telegram.sub">Admin notified of your payment</div></div>
-        </div>
-        <div class="step" id="step-review">
-          <div class="dot"></div>
-          <div class="text"><div class="t-title" data-i18n="diamond.step.review.title">Awaiting confirmation</div><div class="t-sub" data-i18n="diamond.step.review.sub">Admin checks the transfer, then approves</div></div>
-        </div>
-        <div class="step" id="step-done">
-          <div class="dot"></div>
-          <div class="text"><div class="t-title" data-i18n="diamond.step.done.title">Diamonds delivered</div><div class="t-sub" data-i18n="diamond.step.done.sub">Sent straight to your account</div></div>
-        </div>
+      <div class="ft-col">
+        <h4 data-i18n="footer.company">Zenith</h4>
+        <ul>
+          <li><a href="/#about" data-i18n="footer.aboutus">About us</a></li>
+          <li><a href="/tournament" data-i18n="footer.tournaments">Tournaments</a></li>
+          <li><a href="/news" data-i18n="footer.news">News</a></li>
+        </ul>
       </div>
-
-      <div class="new-order" id="new-order" style="display:none;" data-i18n="diamond.neworder">Start a new order</div>
+      <div class="ft-col">
+        <h4 data-i18n="footer.help">Help</h4>
+        <ul>
+          <li><a href="/customer-service#faq" data-i18n="footer.faq">FAQ</a></li>
+          <li><a href="/customer-service" data-i18n="footer.support">Customer support</a></li>
+          <li><a href="/customer-service#contact" data-i18n="footer.contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4 data-i18n="footer.legal">Legal</h4>
+        <ul>
+          <li><a href="/terms" data-i18n="footer.terms">Terms &amp; Conditions</a></li>
+          <li><a href="/privacy" data-i18n="footer.privacy">Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ft-bottom">
+      <span>© 2026 Zenith Esports</span>
+      <p data-i18n="footer.disclaimer">Mobile Legends: Bang Bang is a trademark of Moonton. Zenith Esports is not affiliated with or endorsed by Moonton.</p>
     </div>
   </div>
-
-</div>
-
-<footer>
-  <span>EST 2026</span>
-  <span>Beyond the peak — Zenith Esports</span>
 </footer>
+<nav class="tabbar" id="tabbar" aria-label="App" data-i18n-aria="tab.aria">
+  <a href="/" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M3.5 10.6 12 3.5l8.5 7.1V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></svg><span data-i18n="tab.home">Home</span></a>
+  <a href="/diamond-plan" data-tab="topup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M6 4h12l3 5-9 11L3 9z"/><path class="k" d="M3 9h18"/></svg><span data-i18n="tab.topup">Top up</span></a>
+  <a href="/order-status" data-tab="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path class="k" d="M9 8h6M9 12h6"/></svg><span data-i18n="tab.orders">Orders</span></a>
+  <a href="/tournament" data-tab="events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 21h6"/></svg><span data-i18n="tab.events">Events</span></a>
+  <a href="/more" data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="currentColor" stroke="none"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></g></svg><span data-i18n="tab.more">More</span></a>
+</nav>
+
+<!-- mobile summary bar -->
+<div class="buy-bar" id="buy-bar" aria-hidden="true">
+  <div class="bb-info"><b id="bb-title"></b><span id="bb-price"></span></div>
+  <a class="btn btn-white" href="#checkout" id="bb-go" data-i18n="co.checkout">Checkout</a>
+</div>
 
 <!-- ---------- admin passcode modal ---------- -->
-<div class="modal-overlay" id="admin-modal">
+<div class="modal-overlay" id="admin-modal" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
   <div class="modal">
-    <h3 data-i18n="tournament.admin.prompt.title">Enter admin passcode</h3>
-    <div class="field">
-      <input type="password" id="admin-passcode-input" data-i18n-placeholder="tournament.admin.prompt.placeholder" placeholder="Passcode">
-    </div>
+    <h3 id="admin-modal-title" data-i18n="tournament.admin.prompt.title">Enter admin passcode</h3>
+    <div class="field"><input type="password" id="admin-passcode-input" data-i18n-placeholder="tournament.admin.prompt.placeholder" placeholder="Passcode" autocomplete="current-password"></div>
     <div class="modal-err" id="admin-modal-err" data-i18n="tournament.admin.prompt.wrong">Incorrect passcode</div>
     <div class="modal-actions">
       <button class="cancel" id="admin-modal-cancel" data-i18n="tournament.admin.prompt.cancel">Cancel</button>
@@ -789,18 +308,18 @@
 </div>
 
 <!-- ---------- add / edit package modal ---------- -->
-<div class="modal-overlay" id="pkg-modal">
+<div class="modal-overlay" id="pkg-modal" role="dialog" aria-modal="true" aria-labelledby="pkg-modal-title">
   <div class="modal">
     <h3 id="pkg-modal-title" data-i18n="diamond.admin.add.title">Add package</h3>
     <div class="field">
-      <label data-i18n="diamond.admin.field.amount">Diamonds</label>
-      <input type="text" id="pkg-amt" placeholder="e.g. 86 or 50 + 50">
+      <label for="pkg-amt" data-i18n="diamond.admin.field.amount">Diamonds</label>
+      <input type="text" id="pkg-amt" placeholder="86 or 50 + 50">
     </div>
     <div class="field">
-      <label data-i18n="diamond.admin.field.price">Price (Ks)</label>
-      <input type="number" id="pkg-price" min="1" placeholder="e.g. 5500">
+      <label for="pkg-price" data-i18n="diamond.admin.field.price">Price (Ks)</label>
+      <input type="number" id="pkg-price" min="1" placeholder="5500">
     </div>
-    <div class="modal-err" id="pkg-modal-err">Error</div>
+    <div class="modal-err" id="pkg-modal-err"></div>
     <div class="modal-actions">
       <button class="cancel" id="pkg-modal-cancel" data-i18n="tournament.form.cancel">Cancel</button>
       <button class="save" id="pkg-modal-save" data-i18n="tournament.form.save">Save</button>
@@ -809,14 +328,14 @@
 </div>
 
 <!-- ---------- edit weekly pass price modal ---------- -->
-<div class="modal-overlay" id="pass-modal">
+<div class="modal-overlay" id="pass-modal" role="dialog" aria-modal="true" aria-labelledby="pass-modal-title">
   <div class="modal">
-    <h3 data-i18n="diamond.admin.editpass.title">Edit weekly pass price</h3>
+    <h3 id="pass-modal-title" data-i18n="diamond.admin.editpass.title">Edit weekly pass price</h3>
     <div class="field">
-      <label data-i18n="diamond.admin.field.price">Price (Ks)</label>
-      <input type="number" id="pass-price-input" min="1" placeholder="e.g. 35000">
+      <label for="pass-price-input" data-i18n="diamond.admin.field.price">Price (Ks)</label>
+      <input type="number" id="pass-price-input" min="1" placeholder="35000">
     </div>
-    <div class="modal-err" id="pass-modal-err">Error</div>
+    <div class="modal-err" id="pass-modal-err"></div>
     <div class="modal-actions">
       <button class="cancel" id="pass-modal-cancel" data-i18n="tournament.form.cancel">Cancel</button>
       <button class="save" id="pass-modal-save" data-i18n="tournament.form.save">Save</button>
@@ -824,708 +343,615 @@
   </div>
 </div>
 
-<!-- ---------- payment voucher (pops up over whatever screen you're on) ---------- -->
-<div class="modal-overlay" id="voucher-overlay">
-  <div class="voucher-modal">
-    <button class="voucher-close" id="voucher-close" aria-label="Close">✕</button>
-    <div class="voucher">
-      <div class="voucher-top">
-        <div class="voucher-brand">
-          <img src="assets/zenith-logo.png" alt="Zenith Esports">
-          <div>
-            <div class="name">Zenith Esports</div>
-            <div class="url">zenithwbf.com</div>
-          </div>
-        </div>
-        <span class="voucher-tag" data-i18n="diamond.voucher.tag">Voucher</span>
-      </div>
-      <div class="voucher-status">
-        <div class="voucher-check">✓</div>
-        <div class="sub" data-i18n="diamond.voucher.confirmed">Payment confirmed</div>
-        <div class="voucher-code" id="voucher-code">—</div>
-      </div>
-      <div class="voucher-perf"><div class="notch l"></div><div class="notch r"></div></div>
-      <div class="voucher-details">
-        <div class="voucher-grid">
-          <div class="voucher-item"><span class="k" data-i18n="diamond.voucher.package">Package</span><span class="v" id="voucher-package">—</span></div>
-          <div class="voucher-item"><span class="k" data-i18n="diamond.voucher.amount">Amount</span><span class="v" id="voucher-amount">—</span></div>
-          <div class="voucher-item"><span class="k" data-i18n="diamond.voucher.gameid">Game ID</span><span class="v" id="voucher-gameid">—</span></div>
-          <div class="voucher-item"><span class="k" data-i18n="diamond.voucher.date">Date</span><span class="v" id="voucher-date">—</span></div>
-          <div class="voucher-item full"><span class="k" data-i18n="diamond.voucher.method">Payment method</span><span class="v" id="voucher-method">—</span></div>
-        </div>
-      </div>
-      <div class="voucher-foot">
-        <div class="voucher-qr" id="voucher-qr"></div>
-        <div class="note" data-i18n="diamond.voucher.note">Scan to visit Zenith Esports. Keep this voucher until your diamonds are delivered.</div>
-      </div>
-    </div>
-    <button class="voucher-save" id="voucher-save" data-i18n="diamond.voucher.save">Save voucher as image</button>
-  </div>
-</div>
-
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="js/app-shared.js"></script>
+<script src="js/zenith-config.js"></script>
+<script src="js/zenith-i18n.js"></script>
+<script src="js/zenith-i18n-site.js"></script>
+<script src="js/zenith-i18n-app.js"></script>
+<script src="js/zenith-core.js"></script>
 <script>
-function t(key, fallback){
-  const v = window.ZenithI18n && window.ZenithI18n.t(key);
-  return v || fallback || key;
-}
+(function(){
+  'use strict';
+  var Z = window.Zenith, CFG = Z.config, D = CFG.diamond, t = Z.t, esc = Z.esc, I = Z.icons;
+  var LIVE = CFG.mode !== 'demo';
 
-// Extracts a sortable numeric value from a package's amt label — plain
-// "86" becomes 86, and "50 + 50" (double-diamond style labels) sums to
-// 100, so packages always sort smallest-to-largest regardless of format.
-function parseAmtValue(amt){
-  const nums = String(amt).match(/\d+(\.\d+)?/g);
-  if (!nums) return 0;
-  return nums.reduce((sum, n) => sum + parseFloat(n), 0);
-}
+  /* ================= state ================= */
+  var diamondPacks = D.packs.slice();
+  var doublePacks = D.doublePacks.slice();
+  var weeklyPassPrice = D.weeklyPassPrice;
+  var backendOk = null;               // null = unknown, true/false after the pricing request
+  var selected = null;                // { group, amt, price, label, total }
+  var account = { done:false, gameId:'', serverId:'', ign:null, ignState:'' };
+  var payment = null;                 // payment config object
+  var screenshotFile = null;
+  var submitted = false;
+  var activeTab = 'diamond';
+  var ADMIN_KEY = 'zenith-admin-passcode';
+  var isAdmin = false;
+  function getPasscode(){ return sessionStorage.getItem(ADMIN_KEY) || ''; }
+  function sortPacks(list){ return list.sort(function(a,b){ return Z.amtValue(a.amt) - Z.amtValue(b.amt); }); }
 
-let diamondPacks = [
-  {amt:'86',price:5500},{amt:'172',price:11000},{amt:'257',price:15500},
-  {amt:'343',price:20700},{amt:'429',price:25800},{amt:'514',price:31000},
-  {amt:'600',price:36000},{amt:'706',price:41200},{amt:'792',price:46350},
-  {amt:'878',price:51500},{amt:'963',price:56650},{amt:'1049',price:62000}
-];
-let doublePacks = [
-  {amt:'50 + 50',price:3500},{amt:'150 + 150',price:10500},
-  {amt:'250 + 250',price:17500},{amt:'500 + 500',price:35000}
-];
-let weeklyPassPrice = 35000;
-
-const ADMIN_KEY = 'zenith-admin-passcode';
-let isAdmin = false;
-function getPasscode(){ return sessionStorage.getItem(ADMIN_KEY) || ''; }
-
-function renderGrid(el, packs, group){
-  // Single diamond for the standard packs, treasure box for double diamond.
-  // The shimmer is a CSS sweep over the artwork (see .card-icon-wrap) rather
-  // than a video, so it stays crisp at any size and costs nothing to load.
-  const iconSrc = group === 'double' ? 'assets/diamond-box.png' : 'assets/diamond-gem.png';
-  const cards = packs.map((p,i)=>`
-    <div class="card" data-group="${group}" data-idx="${i}">
-      <div class="card-admin-actions${isAdmin ? ' show' : ''}">
-        <button class="edit" title="${t('tournament.card.edit','Edit')}" onclick="event.stopPropagation();openPkgEdit('${group}',${i})">✏️</button>
-        <button class="del" title="${t('tournament.card.delete','Delete')}" onclick="event.stopPropagation();deletePkg('${group}',${i})">🗑</button>
-      </div>
-      <span class="card-icon-wrap"><img class="card-icon" src="${iconSrc}" alt="" loading="lazy"></span>
-      <div class="amt">${p.amt}</div>
-      <div class="price">${p.price.toLocaleString()} Ks</div>
-    </div>`).join('');
-  const addCard = `<div class="add-card${isAdmin ? ' show' : ''}" onclick="openPkgAdd('${group}')">+ <span data-i18n="diamond.admin.add.btn">${t('diamond.admin.add.btn','Add package')}</span></div>`;
-  el.innerHTML = cards + addCard;
-}
-
-function renderAllGrids(){
-  renderGrid(document.getElementById('grid-diamond'), diamondPacks, 'diamond');
-  renderGrid(document.getElementById('grid-double'), doublePacks, 'double');
-  document.getElementById('pass-price').textContent = weeklyPassPrice.toLocaleString() + ' Ks';
-  document.getElementById('pass-edit-btn').classList.toggle('show', isAdmin);
-}
-
-async function loadPricing(){
-  try {
-    const res = await fetch('/api/diamond-pricing');
-    const data = await res.json();
-    if (Array.isArray(data.diamondPacks) && data.diamondPacks.length) diamondPacks = data.diamondPacks;
-    if (Array.isArray(data.doublePacks) && data.doublePacks.length) doublePacks = data.doublePacks;
-    if (typeof data.weeklyPassPrice === 'number') weeklyPassPrice = data.weeklyPassPrice;
-  } catch (e) {
-    // keep the hardcoded fallback defaults above (e.g. backend unreachable)
+  /* ================= packages ================= */
+  function packCard(p, i, group){
+    var parts = Z.splitAmt(p.amt), total = Z.amtValue(p.amt);
+    var featured = String((D.featured || {})[group]) === String(p.amt);
+    var labelKey = (D.labels || {})[group + ':' + p.amt];
+    var isSel = selected && selected.group === group && selected.amt === p.amt;
+    var qty = parts.raw || parts.base.toLocaleString();
+    var aria = t('pack.select.aria','Select {n} diamonds for {p}').replace('{n}', p.amt).replace('{p}', Z.money(p.price));
+    return '<article class="pack' + (isSel ? ' selected' : '') + '" data-group="' + group + '" data-idx="' + i + '">' +
+      (featured ? '<span class="pack-badge">' + esc(t('pack.popular','Most popular')) + '</span>' : '') +
+      '<div class="card-admin-actions' + (isAdmin ? ' show' : '') + '">' +
+        '<button type="button" class="edit" data-act="edit" aria-label="' + esc(t('tournament.card.edit','Edit')) + '">' + I.edit + '</button>' +
+        '<button type="button" class="del" data-act="del" aria-label="' + esc(t('tournament.card.delete','Delete')) + '">' + I.trash + '</button>' +
+      '</div>' +
+      '<div class="pack-media"><img src="' + esc(Z.packImage(total)) + '" alt="" loading="lazy" width="400" height="224"></div>' +
+      '<div class="pack-body">' +
+        '<div class="pack-qty"><b>' + esc(qty) + '</b><span>' + esc(t('pack.unit','diamonds')) + '</span></div>' +
+        ((parts.bonus || labelKey) ? '<div class="pack-meta">' +
+          (parts.bonus ? '<span class="pack-bonus">' + esc(t('pack.bonus','+{n} bonus').replace('{n}', parts.bonus.toLocaleString())) + '</span>' : '') +
+          (labelKey ? '<span class="pack-label">' + esc(t(labelKey, labelKey)) + '</span>' : '') +
+        '</div>' : '') +
+        '<div class="pack-foot"><span class="pack-price">' + esc(Z.money(p.price)) + '</span><span class="pack-check">' + I.check + '</span></div>' +
+      '</div>' +
+      '<button type="button" class="pack-hit" aria-pressed="' + (isSel ? 'true' : 'false') + '" aria-label="' + esc(aria) + '"></button>' +
+    '</article>';
   }
-  diamondPacks.sort((a, b) => parseAmtValue(a.amt) - parseAmtValue(b.amt));
-  doublePacks.sort((a, b) => parseAmtValue(a.amt) - parseAmtValue(b.amt));
-  renderAllGrids();
-}
-loadPricing();
+  function renderGrid(group){
+    var el = document.getElementById('grid-' + group);
+    var packs = group === 'diamond' ? diamondPacks : doublePacks;
+    el.innerHTML = packs.map(function(p, i){ return packCard(p, i, group); }).join('') +
+      '<button type="button" class="add-card' + (isAdmin ? ' show' : '') + '" data-add="' + group + '">' + I.plus + '<span>' + esc(t('diamond.admin.add.btn','Add package')) + '</span></button>';
+    Z.bindTilt(el, '.pack', 5);
+  }
+  function renderAll(){
+    renderGrid('diamond'); renderGrid('double');
+    document.getElementById('pass-price').textContent = Z.money(weeklyPassPrice);
+    document.getElementById('pass-tag').textContent = D.weeklyPassTag || '';
+    document.getElementById('pass-tag').hidden = !D.weeklyPassTag;
+    document.getElementById('pass-edit-btn').classList.toggle('show', isAdmin);
+    var passSel = selected && selected.group === 'pass';
+    document.getElementById('pass-card').classList.toggle('selected', !!passSel);
+    document.getElementById('pass-hit').setAttribute('aria-pressed', passSel ? 'true' : 'false');
+    renderSummary();
+  }
 
-async function savePricing(){
-  const res = await fetch('/api/diamond-pricing', {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', 'x-admin-passcode': getPasscode() },
-    body: JSON.stringify({ diamondPacks, doublePacks, weeklyPassPrice }),
-  });
-  if (!res.ok) throw new Error('save failed');
-  const saved = await res.json();
-  diamondPacks = saved.diamondPacks;
-  doublePacks = saved.doublePacks;
-  weeklyPassPrice = saved.weeklyPassPrice;
-  renderAllGrids();
-}
+  function selectPack(group, p){
+    var ae = document.activeElement;
+    var refocus = ae && ae.classList && ae.classList.contains('pack-hit');
+    selected = { group: group, amt: p.amt, price: p.price, total: Z.amtValue(p.amt),
+      label: group === 'pass' ? 'Weekly pass' : p.amt + ' diamonds' };
+    renderAll(); update();
+    /* the grid is re-rendered, so give keyboard users their place back */
+    if (refocus){ var h = document.querySelector('.pack.selected .pack-hit, .pass.selected .pack-hit'); if (h) h.focus({ preventScroll: true }); }
+  }
+  function onGridClick(e){
+    var card = e.target.closest('.pack');
+    var add = e.target.closest('[data-add]');
+    if (add){ openPkgAdd(add.getAttribute('data-add')); return; }
+    if (!card) return;
+    var group = card.getAttribute('data-group'), idx = Number(card.getAttribute('data-idx'));
+    var packs = group === 'diamond' ? diamondPacks : doublePacks;
+    var act = e.target.closest('[data-act]');
+    if (act){ e.stopPropagation(); act.getAttribute('data-act') === 'edit' ? openPkgEdit(group, idx) : deletePkg(group, idx); return; }
+    if (packs[idx]) selectPack(group, packs[idx]);
+  }
+  document.getElementById('grid-diamond').addEventListener('click', onGridClick);
+  document.getElementById('grid-double').addEventListener('click', onGridClick);
+  document.getElementById('pass-hit').addEventListener('click', function(){ selectPack('pass', { amt:'pass', price: weeklyPassPrice }); });
 
-let selected = null;
-let selectedPayment = null;
-let screenshotFile = null;
-
-const PAY_ICONS = {
-  'KBZ Pay': 'assets/kbz-pay.png',
-  'Wave Pay': 'assets/wave-money.png',
-  'AYA Pay': 'assets/aya-pay.png',
-};
-
-const PAY_TRANSFER = {
-  'KBZ Pay': { number: '09663105576', name: 'Wai Yan Htet' },
-  'Wave Pay': { number: '09989961930', name: 'Thandar Soe' },
-  'AYA Pay': { number: '09663105576', name: 'Wai Yan Htet' },
-};
-
-function renderTransferInfo(method){
-  const info = PAY_TRANSFER[method];
-  const el = document.getElementById('transfer-info');
-  if (!info) { el.innerHTML = ''; el.className = ''; return; }
-  el.innerHTML = `
-    <div class="t-icon"><img src="${PAY_ICONS[method]}" alt="${escapeHtmlDp(method)}"></div>
-    <div class="t-body">
-      <div class="t-name">${escapeHtmlDp(info.name)}</div>
-      <div class="t-num">${info.number} · ${escapeHtmlDp(method)}</div>
-    </div>
-    <button type="button" class="t-copy" id="transfer-copy-btn" title="${escapeHtmlDp(t('diamond.transfer.copy','Copy number'))}" aria-label="${escapeHtmlDp(t('diamond.transfer.copy','Copy number'))}">📋</button>`;
-  // restart the pop animation every time the payment method changes
-  el.className = 'transfer-info';
-  void el.offsetWidth;
-  el.classList.add('pop');
-  document.getElementById('transfer-copy-btn').addEventListener('click', (e) => {
-    navigator.clipboard.writeText(info.number).then(() => {
-      const btn = e.currentTarget;
-      const original = btn.textContent;
-      btn.textContent = '✅';
-      btn.classList.add('copied');
-      setTimeout(() => { btn.textContent = original; btn.classList.remove('copied'); }, 1500);
+  /* tabs (arrow keys move between them) */
+  var tabs = [].slice.call(document.querySelectorAll('.segmented [role=tab]'));
+  function showTab(name, focus){
+    activeTab = name;
+    tabs.forEach(function(b){
+      var on = b.getAttribute('data-tab') === name;
+      b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1;
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+      if (on && focus) b.focus();
+    });
+  }
+  tabs.forEach(function(b, i){
+    b.addEventListener('click', function(){ showTab(b.getAttribute('data-tab')); });
+    b.addEventListener('keydown', function(e){
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      showTab(n.getAttribute('data-tab'), true);
     });
   });
-}
-function escapeHtmlDp(s){
-  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
-document.querySelectorAll('.tab').forEach(tab=>{
-  tab.addEventListener('click', ()=>{
-    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-    tab.classList.add('active');
-    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
-    document.getElementById('section-'+tab.dataset.tab).classList.add('active');
+  document.getElementById('promo-cta').addEventListener('click', function(){
+    showTab('double'); document.querySelector('.shop').scrollIntoView({ behavior: Z.reduceMotion ? 'auto' : 'smooth' });
   });
-});
 
-function selectPack(node, data){
-  document.querySelectorAll('.card, .pass-card').forEach(c=>c.classList.remove('selected'));
-  node.classList.add('selected');
-  selected = data;
-  document.getElementById('summary-row').style.display = 'flex';
-  document.getElementById('summary-empty').style.display = 'none';
-  document.getElementById('summary-val').textContent = data.label + ' — ' + data.price.toLocaleString() + ' Ks';
-  updateTotal();
-}
-
-// Event delegation (not per-card listeners) since the grids re-render
-// whenever an admin adds/edits/deletes a package.
-document.getElementById('grid-diamond').addEventListener('click', handleGridClick);
-document.getElementById('grid-double').addEventListener('click', handleGridClick);
-function handleGridClick(e){
-  const card = e.target.closest('.card');
-  if (!card) return;
-  const group = card.dataset.group;
-  const packs = group === 'diamond' ? diamondPacks : doublePacks;
-  const p = packs[card.dataset.idx];
-  if (!p) return;
-  selectPack(card, {label: p.amt + ' diamonds', price: p.price});
-}
-
-document.getElementById('pass-card').addEventListener('click', function(){
-  selectPack(this, {label:'Weekly pass', price: weeklyPassPrice});
-});
-
-document.querySelectorAll('.pay-chip').forEach(chip=>{
-  chip.addEventListener('click', ()=>{
-    document.querySelectorAll('.pay-chip').forEach(c=>c.classList.remove('selected'));
-    chip.classList.add('selected');
-    selectedPayment = chip.dataset.pay;
-
-    document.getElementById('proof-panel').classList.add('show');
-    renderTransferInfo(selectedPayment);
-    updateProofRecap();
-
-    updateTotal();
-  });
-});
-
-function updateProofRecap(){
-  const gameId = document.getElementById('game-id').value.trim();
-  const serverId = document.getElementById('server-id').value.trim();
-  const recap = document.getElementById('proof-recap');
-  if (!gameId && !serverId) { recap.innerHTML = ''; return; }
-  recap.innerHTML =
-    `<span>${t('diamond.recap.gameid')} <b>${gameId || '—'}</b></span>` +
-    `<span>${t('diamond.recap.server')} <b>${serverId || '—'}</b></span>` +
-    `<span>${t('diamond.recap.ign')} <b>${confirmedIgn || t('diamond.recap.notverified')}</b></span>`;
-}
-
-function updateTotal(){
-  document.getElementById('total-val').textContent = (selected ? selected.price.toLocaleString() : 0) + ' Ks';
-  checkReady();
-}
-
-let confirmedIgn = null;
-let ignLookupToken = 0;
-let ignDebounce = null;
-
-function checkReady(){
-  const gameId = document.getElementById('game-id').value.trim();
-  const serverId = document.getElementById('server-id').value.trim();
-  const senderNumber = document.getElementById('sender-number').value.trim();
-  const senderName = document.getElementById('sender-name').value.trim();
-  const proofNeeded = document.getElementById('proof-panel').classList.contains('show');
-  const proofReady = !proofNeeded || (senderNumber && senderName && screenshotFile);
-  const ready = selected && selectedPayment && gameId && serverId && proofReady;
-  document.getElementById('submit-btn').disabled = !ready;
-}
-
-function setIgnRow(state, text){
-  const row = document.getElementById('ign-row');
-  row.style.display = 'flex';
-  row.className = 'ign-row' + (state ? ' ' + state : '');
-  document.getElementById('ign-text').textContent = text;
-}
-
-async function lookupIgn(){
-  const gameId = document.getElementById('game-id').value.trim();
-  const serverId = document.getElementById('server-id').value.trim();
-  confirmedIgn = null;
-
-  if (!gameId || !serverId) {
-    document.getElementById('ign-row').style.display = 'none';
-    return;
+  /* ================= checkout summary ================= */
+  function packLabelText(sel){
+    if (!sel) return '';
+    if (sel.group === 'pass') return t('shop.pass.title','Weekly Diamond Pass');
+    var parts = Z.splitAmt(sel.amt);
+    var base = (parts.raw || parts.base.toLocaleString()) + ' ' + t('pack.unit','diamonds');
+    return parts.bonus ? base + ' ' + t('pack.bonus','+{n} bonus').replace('{n}', parts.bonus.toLocaleString()) : base;
   }
-
-  const myToken = ++ignLookupToken;
-  setIgnRow('loading', t('diamond.ign.checking'));
-
-  try {
-    const res = await fetch(`/api/ign?id=${encodeURIComponent(gameId)}&server=${encodeURIComponent(serverId)}`);
-    const data = await res.json();
-    if (myToken !== ignLookupToken) return; // a newer lookup superseded this one
-
-    if (data.success && data.name) {
-      confirmedIgn = data.name;
-      setIgnRow('found', data.name);
+  function renderSummary(){
+    var el = document.getElementById('co-summary');
+    if (!selected){
+      el.innerHTML = '<div class="co-empty"><span class="co-thumb">' + I.gem + '</span><span>' + esc(t('co.empty','Choose a package to start.')) + '</span></div>';
     } else {
-      setIgnRow('error', t('diamond.ign.notfound'));
+      var img = selected.group === 'pass' ? 'assets/img/gem-d.webp' : Z.packImage(selected.total);
+      el.innerHTML = '<div class="co-summary"><span class="co-thumb"><img src="' + esc(img) + '" alt=""></span>' +
+        '<span class="co-pkg"><b>' + esc(packLabelText(selected)) + '</b><span>' + esc(Z.money(selected.price)) + '</span></span></div>';
     }
-    updateProofRecap();
-  } catch (err) {
-    if (myToken !== ignLookupToken) return;
-    setIgnRow('error', t('diamond.ign.unavailable'));
-  }
-}
-
-function onIdFieldChange(){
-  checkReady();
-  updateProofRecap();
-  clearTimeout(ignDebounce);
-  ignDebounce = setTimeout(lookupIgn, 500);
-}
-
-document.getElementById('game-id').addEventListener('input', onIdFieldChange);
-document.getElementById('server-id').addEventListener('input', onIdFieldChange);
-document.getElementById('sender-number').addEventListener('input', checkReady);
-document.getElementById('sender-name').addEventListener('input', checkReady);
-
-document.getElementById('screenshot-input').addEventListener('change', (e)=>{
-  const file = e.target.files[0];
-  const box = document.getElementById('upload-box');
-  const thumb = document.getElementById('upload-thumb');
-  const text = document.getElementById('upload-text');
-
-  if (!file) {
-    screenshotFile = null;
-    box.classList.remove('has-file');
-    thumb.textContent = '📎';
-    text.innerHTML = `${t('diamond.field.screenshot.tap')}<small>${t('diamond.field.screenshot.sub')}</small>`;
-    checkReady();
-    return;
+    document.getElementById('total-val').textContent = selected ? Z.money(selected.price) : '—';
+    var bb = document.getElementById('buy-bar');
+    document.getElementById('bb-title').textContent = packLabelText(selected);
+    document.getElementById('bb-price').textContent = selected ? Z.money(selected.price) : '';
+    bb.classList.toggle('has-sel', !!selected);
+    syncBuyBar();
   }
 
-  screenshotFile = file;
-  box.classList.add('has-file');
-  text.innerHTML = `${t('diamond.field.screenshot.attached')}<small>${file.name}</small>`;
+  /* ================= account step ================= */
+  var gameId = document.getElementById('game-id'), serverId = document.getElementById('server-id');
+  var ignRow = document.getElementById('ign-row'), ignText = document.getElementById('ign-text');
+  var contBtn = document.getElementById('account-continue');
+  var allowUnverified = false;
 
-  const reader = new FileReader();
-  reader.onload = () => { thumb.innerHTML = `<img src="${reader.result}" alt="preview">`; };
-  reader.readAsDataURL(file);
+  function digitsOnly(el){ var v = el.value.replace(/\D+/g, ''); if (v !== el.value) el.value = v; return v; }
+  function setFieldError(input, errId, msg){
+    var err = document.getElementById(errId);
+    if (msg){ err.innerHTML = I.alert + '<span>' + esc(msg) + '</span>'; err.classList.add('show'); input.setAttribute('aria-invalid','true'); }
+    else { err.classList.remove('show'); err.innerHTML = ''; input.removeAttribute('aria-invalid'); }
+  }
+  function validateIds(show){
+    var id = gameId.value.trim(), zone = serverId.value.trim(), ok = true;
+    var pr = D.playerIdDigits || [5,12], zr = D.zoneIdDigits || [3,5];
+    var e1 = '', e2 = '';
+    if (!id) e1 = t('val.pid.empty','Enter your Player ID.');
+    else if (id.length < pr[0] || id.length > pr[1]) e1 = t('val.pid.len','Player ID is {a}–{b} digits.').replace('{a}', pr[0]).replace('{b}', pr[1]);
+    if (!zone) e2 = t('val.zone.empty','Enter your Zone ID.');
+    else if (zone.length < zr[0] || zone.length > zr[1]) e2 = t('val.zone.len','Zone ID is {a}–{b} digits.').replace('{a}', zr[0]).replace('{b}', zr[1]);
+    if (e1 || e2) ok = false;
+    if (show){ setFieldError(gameId, 'game-id-err', e1); setFieldError(serverId, 'server-id-err', e2); }
+    return ok;
+  }
+  function setIgn(state, text){
+    ignRow.className = 'ign-row show ' + state; ignText.textContent = text;
+  }
+  var ignToken = 0, ignTimer = null;
+  function lookupIgn(){
+    var id = gameId.value.trim(), zone = serverId.value.trim();
+    account.ign = null; account.ignState = '';
+    if (!validateIds(false)){ ignRow.classList.remove('show'); return Promise.resolve(''); }
+    var my = ++ignToken;
+    setIgn('loading', t('diamond.ign.checking','Checking account…'));
+    var timeout = new Promise(function(res){ setTimeout(function(){ res({ timeout:true }); }, 8000); });
+    var req = fetch(CFG.api.ign + '?id=' + encodeURIComponent(id) + '&server=' + encodeURIComponent(zone))
+      .then(function(r){
+        /* the server answers 502 when the lookup service itself is down — that is not "no account" */
+        if (r.status >= 500) return { timeout: true };
+        return r.json();
+      });
+    return Promise.race([req, timeout]).then(function(d){
+      if (my !== ignToken) return 'stale';
+      if (d && d.success && d.name){ account.ign = d.name; account.ignState = 'found'; setIgn('found', d.name); return 'found'; }
+      if (d && d.timeout){ account.ignState = 'unavailable'; setIgn('error', t('diamond.ign.unavailable','We could not check the name right now. Double-check your IDs.')); return 'unavailable'; }
+      account.ignState = 'notfound'; setIgn('error', t('diamond.ign.notfound','No account found with these IDs. Check both numbers.')); return 'notfound';
+    }).catch(function(){
+      if (my !== ignToken) return 'stale';
+      account.ignState = 'unavailable'; setIgn('error', t('diamond.ign.unavailable','We could not check the name right now. Double-check your IDs.')); return 'unavailable';
+    });
+  }
+  function onIdInput(){
+    digitsOnly(this);
+    allowUnverified = false; contBtn.textContent = t('co.continue','Continue');
+    if (this.getAttribute('aria-invalid')) validateIds(true);
+    clearTimeout(ignTimer);
+    ignTimer = setTimeout(lookupIgn, 600);
+    if (account.done){ account.done = false; update(); }
+  }
+  gameId.addEventListener('input', onIdInput);
+  serverId.addEventListener('input', onIdInput);
+  gameId.addEventListener('blur', function(){ if (gameId.value) validateIds(true); });
 
-  checkReady();
-});
-
-let pollTimer = null;
-
-async function fileToBase64(file){
-  return new Promise((resolve, reject)=>{
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = reader.result; // "data:image/png;base64,AAAA..."
-      const [, mime, base64] = result.match(/^data:(.+);base64,(.*)$/) || [];
-      resolve({ mime, base64 });
+  document.getElementById('sec-account').addEventListener('submit', function(e){
+    e.preventDefault();
+    if (!validateIds(true)){ (gameId.getAttribute('aria-invalid') ? gameId : serverId).focus(); return; }
+    var emailIn = document.getElementById('email-input'), email = emailIn.value.trim();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+      setFieldError(emailIn, 'email-err', t('co.err.email','That email address doesn’t look right.')); emailIn.focus(); return;
+    }
+    setFieldError(emailIn, 'email-err', '');
+    account.email = email;
+    var go = function(){
+      account.done = true; account.gameId = gameId.value.trim(); account.serverId = serverId.value.trim();
+      Z.store.savePlayer({ id: account.gameId, zone: account.serverId, ign: account.ign });
+      update(); renderStrip();
+      var first = document.querySelector('#pay-groups input');
+      if (first && !payment) setTimeout(function(){ first.focus({ preventScroll:true }); }, 50);
     };
-    reader.onerror = reject;
+    if (account.ignState === 'found' || allowUnverified || account.ignState === 'unavailable'){ go(); return; }
+    contBtn.classList.add('is-loading'); contBtn.disabled = true;
+    lookupIgn().then(function(res){
+      contBtn.classList.remove('is-loading'); contBtn.disabled = false;
+      if (res === 'found' || res === 'unavailable') go();
+      else if (res === 'notfound'){ allowUnverified = true; contBtn.textContent = t('co.continue.anyway','Continue anyway'); }
+    });
+  });
+  document.getElementById('account-edit').addEventListener('click', function(){
+    account.done = false; update(); gameId.focus();
+  });
+
+  /* ================= payment step ================= */
+  var TYPE_ORDER = ['wallet','qr','bank'];
+  var TYPE_EN = { wallet:'Digital wallet', qr:'QR payment', bank:'Bank transfer' };
+  var methods = (CFG.payments || []).filter(function(p){ return p.enabled !== false; });
+  function renderPayments(){
+    var html = TYPE_ORDER.map(function(type){
+      var list = methods.filter(function(m){ return (m.type || 'wallet') === type; });
+      if (!list.length) return '';
+      return '<div class="pay-group" role="radiogroup" aria-label="' + esc(t('pay.type.' + type, TYPE_EN[type])) + '">' +
+        '<p class="pay-group-title">' + esc(t('pay.type.' + type, TYPE_EN[type])) + '</p><div class="pay-list">' +
+        list.map(function(m){
+          var on = payment && payment.id === m.id;
+          return '<label class="pay-opt' + (on ? ' checked' : '') + '"><input type="radio" name="pay" value="' + esc(m.id) + '"' + (on ? ' checked' : '') + '>' +
+            '<img src="' + esc(m.logo) + '" alt="" width="38" height="38"><span class="nm">' + esc(m.name) + '</span><span class="radio"></span></label>';
+        }).join('') + '</div></div>';
+    }).join('');
+    document.getElementById('pay-groups').innerHTML = html;
+    document.querySelectorAll('#pay-groups input').forEach(function(inp){
+      inp.addEventListener('change', function(){
+        payment = methods.filter(function(m){ return m.id === inp.value; })[0] || null;
+        document.querySelectorAll('.pay-opt').forEach(function(o){ o.classList.toggle('checked', o.querySelector('input').checked); });
+        renderXfer(); document.getElementById('proof').hidden = !payment; update();
+      });
+    });
+  }
+  function renderXfer(){
+    var el = document.getElementById('xfer');
+    if (!payment){ el.innerHTML = ''; return; }
+    var instr = payment.instructions ? (payment.instructions[window.ZenithI18n.lang] || payment.instructions.en || '') : '';
+    el.innerHTML = '<div class="xfer">' +
+      '<div class="xfer-row"><div><span class="xfer-k">' + esc(t('pay.send','Amount to send')) + '</span><div class="xfer-v">' + esc(Z.money(selected ? selected.price : 0)) + '</div></div></div>' +
+      (payment.accountName ? '<div class="xfer-row"><div><span class="xfer-k">' + esc(t('pay.name','Account name')) + '</span><div class="xfer-v">' + esc(payment.accountName) + '</div></div></div>' : '') +
+      (payment.accountNumber ? '<div class="xfer-row"><div><span class="xfer-k">' + esc(payment.name + ' ' + t('pay.number','number')) + '</span><div class="xfer-v">' + esc(payment.accountNumber) + '</div></div>' +
+        '<button type="button" class="icon-btn" id="copy-acct" aria-label="' + esc(t('pay.copy','Copy number')) + '">' + I.copy + '</button></div>' : '') +
+      (payment.qr ? '<div class="xfer-qr"><img src="' + esc(payment.qr) + '" alt="' + esc(t('pay.qr','QR code for {m}').replace('{m}', payment.name)) + '"></div>' : '') +
+      (instr ? '<p class="xfer-note">' + esc(instr) + '</p>' : '') +
+    '</div>';
+    var cb = document.getElementById('copy-acct');
+    if (cb) cb.addEventListener('click', function(){
+      Z.copyText(payment.accountNumber).then(function(){
+        cb.classList.add('copied'); cb.innerHTML = I.check; Z.toast(t('pay.copied','Number copied'));
+        setTimeout(function(){ cb.classList.remove('copied'); cb.innerHTML = I.copy; }, 1600);
+      });
+    });
+  }
+
+  var senderNumber = document.getElementById('sender-number'), senderName = document.getElementById('sender-name');
+  senderNumber.addEventListener('input', function(){ if (senderNumber.getAttribute('aria-invalid')) validateProof(true); update(); });
+  senderName.addEventListener('input', function(){ if (senderName.getAttribute('aria-invalid')) validateProof(true); update(); });
+  document.getElementById('screenshot-input').addEventListener('change', function(e){
+    var file = e.target.files && e.target.files[0];
+    var box = document.getElementById('upload-box'), err = document.getElementById('screenshot-err');
+    err.classList.remove('show'); box.classList.remove('bad');
+    if (!file){ return; }
+    if (!/^image\//.test(file.type)){ err.innerHTML = I.alert + '<span>' + esc(t('val.shot.type','Choose an image file (JPG or PNG).')) + '</span>'; err.classList.add('show'); box.classList.add('bad'); e.target.value = ''; return; }
+    if (file.size > 8 * 1024 * 1024){ err.innerHTML = I.alert + '<span>' + esc(t('val.shot.size','This image is larger than 8 MB. Choose a smaller one.')) + '</span>'; err.classList.add('show'); box.classList.add('bad'); e.target.value = ''; return; }
+    screenshotFile = file;
+    box.classList.add('has-file');
+    document.getElementById('upload-text').innerHTML = esc(t('co.screenshot.added','Screenshot added')) + '<small>' + esc(file.name) + '</small>';
+    var reader = new FileReader();
+    reader.onload = function(){ document.getElementById('upload-thumb').innerHTML = '<img src="' + reader.result + '" alt="">'; };
     reader.readAsDataURL(file);
+    update();
   });
-}
+  function validateProof(show){
+    var num = senderNumber.value.replace(/[\s\-()]/g, ''), name = senderName.value.trim();
+    var e1 = '', e2 = '', e3 = '';
+    if (!num) e1 = t('val.phone.empty','Enter the phone number you paid from.');
+    else if (!/^\+?\d{7,15}$/.test(num)) e1 = t('val.phone.bad','Enter a valid phone number, for example 09xxxxxxxxx.');
+    if (!name) e2 = t('val.name.empty','Enter the name shown on the transfer.');
+    if (!screenshotFile) e3 = t('val.shot.empty','Add a screenshot of the successful transfer.');
+    if (show){
+      setFieldError(senderNumber, 'sender-number-err', e1); setFieldError(senderName, 'sender-name-err', e2);
+      var se = document.getElementById('screenshot-err');
+      if (e3){ se.innerHTML = I.alert + '<span>' + esc(e3) + '</span>'; se.classList.add('show'); document.getElementById('upload-box').classList.add('bad'); }
+    }
+    return !(e1 || e2 || e3);
+  }
 
-async function submitOrder(){
-  const submitBtn = document.getElementById('submit-btn');
-  submitBtn.disabled = true;
-  submitBtn.textContent = t('diamond.submit.sending');
+  /* ================= overall state ================= */
+  function update(){
+    var secAcc = document.getElementById('sec-account'), secPay = document.getElementById('sec-payment');
+    document.getElementById('account-body').hidden = account.done;
+    var done = document.getElementById('account-done');
+    done.hidden = !account.done;
+    if (account.done) done.innerHTML = esc(account.ign || t('co.unverified','Name not verified')) + '<small>' + esc(t('co.playerid','Player ID') + ' ' + account.gameId + ' (' + account.serverId + ')') + '</small>';
+    secAcc.classList.toggle('is-done', account.done);
+    secAcc.classList.toggle('is-current', !account.done);
+    secPay.classList.toggle('is-locked', !account.done);
+    secPay.classList.toggle('is-current', account.done);
+    if (payment) renderXfer();
 
-  const payload = {
-    gameId: document.getElementById('game-id').value.trim(),
-    serverId: document.getElementById('server-id').value.trim(),
-    ignName: confirmedIgn || null,
-    packageLabel: selected.label,
-    amount: selected.price,
-    paymentMethod: selectedPayment,
-    senderNumber: document.getElementById('sender-number').value.trim(),
-    senderName: document.getElementById('sender-name').value.trim(),
-    email: document.getElementById('email-input').value.trim(),
+    /* flow indicator */
+    var steps = { package: !!selected, account: account.done, payment: !!payment && validateProof(false), confirm: submitted };
+    var current = !selected ? 'package' : !account.done ? 'account' : !steps.payment ? 'payment' : 'confirm';
+    document.querySelectorAll('#flow li').forEach(function(li){
+      var k = li.getAttribute('data-step');
+      li.classList.toggle('done', !!steps[k] && k !== current);
+      li.classList.toggle('current', k === current);
+      if (k === current) li.setAttribute('aria-current','step'); else li.removeAttribute('aria-current');
+    });
+
+    /* submit availability + hint */
+    var hint = '';
+    if (LIVE && backendOk === false) hint = t('co.hint.offline','Ordering is paused while the store is offline.');
+    else if (!selected) hint = t('co.hint.package','Choose a package to continue.');
+    else if (!account.done) hint = t('co.hint.account','Enter and confirm your Player ID and Zone ID.');
+    else if (!payment) hint = t('co.hint.payment','Choose how you will pay.');
+    else if (!validateProof(false)) hint = t('co.hint.proof','Add your payment details and screenshot.');
+    var btn = document.getElementById('submit-btn');
+    /* Enabled as soon as a click can do something useful; missing proof
+       fields are then pointed out inline instead of leaving a dead button. */
+    btn.disabled = !(selected && account.done && payment && !(LIVE && backendOk === false));
+    document.getElementById('submit-hint').textContent = hint;
+  }
+
+  /* ================= submit ================= */
+  function fileToBase64(file){
+    return new Promise(function(resolve, reject){
+      var r = new FileReader();
+      r.onload = function(){ var m = String(r.result).match(/^data:(.+);base64,(.*)$/) || []; resolve({ mime: m[1], base64: m[2] }); };
+      r.onerror = reject; r.readAsDataURL(file);
+    });
+  }
+  var pollTimer = null, pollStarted = 0, currentOrder = null, currentDemo = false;
+  function showResult(order, demo){
+    submitted = true; currentOrder = order; currentDemo = !!demo;
+    ['sec-package','sec-account','sec-payment','sec-total'].forEach(function(id){ document.getElementById(id).hidden = true; });
+    document.getElementById('sec-result').hidden = false;
+    document.getElementById('mode-notice').hidden = true;
+    document.getElementById('track-link').href = '/order-status?code=' + encodeURIComponent(order.code);
+    document.getElementById('track-link').hidden = !!demo;
+    Z.renderOrder(document.getElementById('order-view'), order, { demo: demo });
+    update(); syncBuyBar();
+    if (isPhone()){ openSheet(); document.getElementById('checkout').scrollTop = 0; }
+    else document.getElementById('checkout').scrollIntoView({ behavior: Z.reduceMotion ? 'auto' : 'smooth', block:'start' });
+  }
+  document.getElementById('submit-btn').addEventListener('click', function(){
+    var btn = this, errEl = document.getElementById('submit-err');
+    errEl.classList.remove('show');
+    if (!validateProof(true)){
+      var firstBad = document.querySelector('#proof [aria-invalid="true"]');
+      if (firstBad) firstBad.focus(); else document.getElementById('upload-box').scrollIntoView({ block:'center' });
+      return;
+    }
+    var order = {
+      gameId: account.gameId, serverId: account.serverId, ignName: account.ign || null,
+      packageLabel: selected.label, amount: selected.price, paymentMethod: payment.name,
+      senderNumber: senderNumber.value.trim(), senderName: senderName.value.trim(),
+      email: account.email || '',
+    };
+    if (!LIVE){
+      order.code = 'DEMO-' + Math.floor(1000 + Math.random() * 9000);
+      order.status = 'pending';
+      showResult(order, true); return;
+    }
+    btn.classList.add('is-loading'); btn.disabled = true;
+    fileToBase64(screenshotFile).then(function(f){
+      var payload = Object.assign({}, order, { screenshotMime: f.mime, screenshotBase64: f.base64 });
+      return fetch(CFG.api.orders, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(payload) });
+    }).then(function(res){
+      return res.json().catch(function(){ return {}; }).then(function(d){ if (!res.ok) throw new Error(d.error || ''); return d; });
+    }).then(function(d){
+      order.code = d.code; order.status = d.status || 'pending';
+      Z.store.addOrder(order);
+      showResult(order, false);
+      pollStarted = Date.now();
+      pollTimer = setInterval(function(){ poll(order); }, CFG.orderPollMs || 3000);
+    }).catch(function(err){
+      errEl.innerHTML = I.alert + '<span>' + esc(err.message || t('co.err.send','Your order was not sent. Check your connection and try again.')) + '</span>';
+      errEl.classList.add('show');
+    }).then(function(){ btn.classList.remove('is-loading'); update(); });
+  });
+  var voucherShown = false;
+  function poll(order){
+    if (Date.now() - pollStarted > 30 * 60 * 1000){ clearInterval(pollTimer); return; }
+    fetch(CFG.api.orders + '/' + encodeURIComponent(order.code)).then(function(r){ return r.ok ? r.json() : null; }).then(function(o){
+      if (!o) return;
+      var merged = Object.assign({}, order, o, { code: order.code });
+      currentOrder = merged;
+      var st = Z.renderOrder(document.getElementById('order-view'), merged);
+      order.status = merged.status;
+      if (st === 'completed' || st === 'failed') clearInterval(pollTimer);
+      if (st === 'completed' && !voucherShown){ voucherShown = true; Z.openVoucher(merged); }
+    }).catch(function(){});
+  }
+  document.getElementById('new-order').addEventListener('click', function(){ location.href = '/diamond-plan'; });
+
+  /* ================= phones: buy bar + checkout bottom sheet ================= */
+  var phoneMq = window.matchMedia('(max-width: 960px)');
+  function isPhone(){ return phoneMq.matches; }
+  var sheetOpen = false, sheetReturn = null;
+  var sheet = document.getElementById('checkout');
+  function openSheet(){
+    if (!isPhone() || sheetOpen) return;
+    sheetOpen = true; sheetReturn = document.activeElement;
+    document.body.classList.add('sheet-open');
+    sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-labelledby', 'sheet-title');
+    syncBuyBar();
+    setTimeout(function(){
+      var target = submitted ? document.getElementById('sheet-close') : (!account.done ? gameId : document.getElementById('sheet-close'));
+      if (target) target.focus({ preventScroll: true });
+    }, 60);
+  }
+  function closeSheet(){
+    if (!sheetOpen) return;
+    sheetOpen = false;
+    document.body.classList.remove('sheet-open');
+    sheet.removeAttribute('role'); sheet.removeAttribute('aria-modal'); sheet.removeAttribute('aria-labelledby');
+    syncBuyBar();
+    var back = sheetReturn && document.contains(sheetReturn) ? sheetReturn : document.getElementById('bb-go');
+    if (back && back.focus) back.focus({ preventScroll: true });
+  }
+  document.getElementById('sheet-close').addEventListener('click', closeSheet);
+  document.getElementById('sheet-scrim').addEventListener('click', closeSheet);
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && sheetOpen && !document.querySelector('.modal-overlay.show')) closeSheet();
+    if (e.key === 'Tab' && sheetOpen){
+      var f = [].slice.call(sheet.querySelectorAll('button:not([disabled]),[href],input:not([type=file]):not([disabled]),select,textarea,label.upload,[tabindex]:not([tabindex="-1"])'))
+        .filter(function(el){ return el.offsetParent !== null; });
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]){ e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]){ e.preventDefault(); f[0].focus(); }
+    }
+  });
+  var onPhoneChange = function(){ if (!isPhone()) closeSheet(); syncBuyBar(); };
+  if (phoneMq.addEventListener) phoneMq.addEventListener('change', onPhoneChange); else phoneMq.addListener(onPhoneChange);
+  document.getElementById('bb-go').addEventListener('click', function(e){
+    if (!isPhone()) return;
+    e.preventDefault(); openSheet();
+  });
+  function syncBuyBar(){
+    var bb = document.getElementById('buy-bar');
+    var show = (!!selected || submitted) && !sheetOpen;
+    if (submitted && currentOrder){
+      document.getElementById('bb-title').textContent = currentOrder.code;
+      document.getElementById('bb-price').textContent = selected ? packLabelText(selected) : '';
+      document.getElementById('bb-go').textContent = t('shop.vieworder','View order');
+    } else {
+      document.getElementById('bb-go').textContent = t('co.continue','Continue');
+    }
+    bb.classList.toggle('show', show); bb.setAttribute('aria-hidden', show ? 'false' : 'true');
+  }
+
+  /* ================= saved player (this phone only) ================= */
+  function renderStrip(){
+    var el = document.getElementById('acct-strip'), p = Z.store.player();
+    if (!p){ el.hidden = true; return; }
+    var who = account.done ? { ign: account.ign, id: account.gameId, zone: account.serverId } : p;
+    el.innerHTML = Z.icons.user + '<span class="as-txt">' + esc(t('shop.to','To')) + ' <b>' + esc(who.ign || who.id) + '</b> · ' + esc(who.id + ' (' + who.zone + ')') + '</span>' +
+      '<button type="button" id="strip-change">' + esc(t('co.change','Change')) + '</button>';
+    el.hidden = false;
+    document.getElementById('strip-change').addEventListener('click', function(){
+      if (account.done){ account.done = false; update(); }
+      if (isPhone()) openSheet();
+      setTimeout(function(){ gameId.focus(); gameId.select(); }, isPhone() ? 120 : 0);
+      if (!isPhone()) document.getElementById('checkout').scrollIntoView({ block: 'nearest' });
+    });
+  }
+  (function prefill(){
+    var p = Z.store.player();
+    if (!p) return;
+    gameId.value = p.id; serverId.value = p.zone;
+    if (p.ign){ account.ign = p.ign; account.ignState = 'found'; setIgn('found', p.ign); }
+    renderStrip();
+  })();
+
+  /* ================= store mode / backend ================= */
+  function showModeNotice(){
+    var n = document.getElementById('mode-notice');
+    if (!LIVE){ n.innerHTML = I.info + '<span>' + esc(t('co.demo','Demo mode: orders are not sent and no payment is taken.')) + '</span>'; n.hidden = false; return; }
+    if (backendOk === false){ n.innerHTML = I.alert + '<span>' + esc(t('co.offline','We can\'t reach the order server right now. You can browse packages, but ordering is paused.')) + '</span>'; n.hidden = false; return; }
+    n.hidden = true;
+  }
+  function applyQuery(){
+    var q = new URLSearchParams(location.search);
+    var tab = q.get('tab'); if (tab && /^(diamond|double|pass)$/.test(tab)) showTab(tab);
+    var pk = q.get('pack');
+    if (pk){
+      var hit = null, grp = 'diamond';
+      diamondPacks.forEach(function(p){ if (String(p.amt) === pk) hit = p; });
+      if (!hit) doublePacks.forEach(function(p){ if (String(p.amt) === pk){ hit = p; grp = 'double'; } });
+      if (hit){ showTab(grp); selectPack(grp, hit); }
+    }
+  }
+  fetch(CFG.api.pricing).then(function(r){ if (!r.ok) throw new Error(); return r.json(); }).then(function(d){
+    backendOk = true;
+    if (Array.isArray(d.diamondPacks) && d.diamondPacks.length) diamondPacks = d.diamondPacks;
+    if (Array.isArray(d.doublePacks) && d.doublePacks.length) doublePacks = d.doublePacks;
+    if (typeof d.weeklyPassPrice === 'number') weeklyPassPrice = d.weeklyPassPrice;
+  }).catch(function(){ backendOk = false; }).then(function(){
+    sortPacks(diamondPacks); sortPacks(doublePacks);
+    renderAll(); showModeNotice(); applyQuery(); update();
+  });
+  sortPacks(diamondPacks); sortPacks(doublePacks);
+  renderAll(); renderPayments(); update();
+
+  /* ================= admin ================= */
+  var adminToggle = document.getElementById('admin-toggle'), adminLabel = document.getElementById('admin-toggle-label');
+  var adminModal = document.getElementById('admin-modal'), adminInput = document.getElementById('admin-passcode-input'), adminErr = document.getElementById('admin-modal-err');
+  function verifyPasscode(pass){
+    return fetch(CFG.api.verifyAdmin, { method:'POST', headers:{ 'Content-Type':'application/json', 'x-admin-passcode': pass }, body:'{}' })
+      .then(function(r){ return r.json(); }).then(function(d){ return !!d.ok; }).catch(function(){ return false; });
+  }
+  function setAdminUI(){ adminToggle.classList.toggle('on', isAdmin); adminLabel.textContent = isAdmin ? t('tournament.admin.unlocked','Admin mode') : t('tournament.admin.locked','Admin'); }
+  var brandClicks = 0, brandTimer = null, brand = document.getElementById('brand-link');
+  brand.addEventListener('click', function(e){
+    e.preventDefault(); brandClicks++; clearTimeout(brandTimer);
+    if (brandClicks >= 5){ brandClicks = 0; adminToggle.click(); return; }
+    brandTimer = setTimeout(function(){ var c = brandClicks; brandClicks = 0; if (c < 5) location.href = brand.href; }, 450);
+  });
+  adminToggle.addEventListener('click', function(){
+    if (isAdmin){ isAdmin = false; sessionStorage.removeItem(ADMIN_KEY); setAdminUI(); renderAll(); return; }
+    adminErr.classList.remove('show'); adminInput.value = ''; adminModal.classList.add('show'); adminInput.focus();
+  });
+  document.getElementById('admin-modal-cancel').addEventListener('click', function(){ adminModal.classList.remove('show'); });
+  document.getElementById('admin-modal-submit').addEventListener('click', function(){
+    var pass = adminInput.value;
+    verifyPasscode(pass).then(function(ok){
+      if (!ok){ adminErr.classList.add('show'); return; }
+      sessionStorage.setItem(ADMIN_KEY, pass); isAdmin = true; adminModal.classList.remove('show'); setAdminUI(); renderAll();
+    });
+  });
+  adminInput.addEventListener('keydown', function(e){ if (e.key === 'Enter') document.getElementById('admin-modal-submit').click(); });
+  if (getPasscode()) verifyPasscode(getPasscode()).then(function(ok){ if (ok) isAdmin = true; else sessionStorage.removeItem(ADMIN_KEY); setAdminUI(); renderAll(); });
+
+  function savePricing(){
+    return fetch(CFG.api.pricing, { method:'PUT', headers:{ 'Content-Type':'application/json', 'x-admin-passcode': getPasscode() },
+      body: JSON.stringify({ diamondPacks: diamondPacks, doublePacks: doublePacks, weeklyPassPrice: weeklyPassPrice }) })
+      .then(function(r){ if (!r.ok) throw new Error(); return r.json(); })
+      .then(function(s){ diamondPacks = sortPacks(s.diamondPacks); doublePacks = sortPacks(s.doublePacks); weeklyPassPrice = s.weeklyPassPrice; renderAll(); });
+  }
+  var pkgModal = document.getElementById('pkg-modal'), pkgAmt = document.getElementById('pkg-amt'), pkgPrice = document.getElementById('pkg-price'), pkgErr = document.getElementById('pkg-modal-err');
+  var pkgEditing = null;
+  function openPkgAdd(group){ pkgEditing = { group: group, idx: null }; document.getElementById('pkg-modal-title').textContent = t('diamond.admin.add.title','Add package'); pkgAmt.value = ''; pkgPrice.value = ''; pkgErr.classList.remove('show'); pkgModal.classList.add('show'); pkgAmt.focus(); }
+  function openPkgEdit(group, idx){
+    var p = (group === 'diamond' ? diamondPacks : doublePacks)[idx]; if (!p) return;
+    pkgEditing = { group: group, idx: idx }; document.getElementById('pkg-modal-title').textContent = t('diamond.admin.edit.title','Edit package');
+    pkgAmt.value = p.amt; pkgPrice.value = p.price; pkgErr.classList.remove('show'); pkgModal.classList.add('show'); pkgAmt.focus();
+  }
+  function deletePkg(group, idx){
+    if (!confirm(t('diamond.admin.delete.confirm','Remove this package?'))) return;
+    (group === 'diamond' ? diamondPacks : doublePacks).splice(idx, 1);
+    savePricing().catch(function(){ alert(t('diamond.admin.error.save','Could not save prices. Please try again.')); });
+  }
+  document.getElementById('pkg-modal-cancel').addEventListener('click', function(){ pkgModal.classList.remove('show'); });
+  document.getElementById('pkg-modal-save').addEventListener('click', function(){
+    var amt = pkgAmt.value.trim(), price = Number(pkgPrice.value), btn = this;
+    if (!amt || !isFinite(price) || price <= 0){ pkgErr.textContent = t('diamond.admin.error.fields','Enter a diamond amount and a price above 0.'); pkgErr.classList.add('show'); return; }
+    var packs = pkgEditing.group === 'diamond' ? diamondPacks : doublePacks;
+    if (pkgEditing.idx === null) packs.push({ amt: amt, price: price }); else packs[pkgEditing.idx] = { amt: amt, price: price };
+    sortPacks(packs);
+    btn.disabled = true; btn.textContent = t('tournament.form.saving','Saving…');
+    savePricing().then(function(){ pkgModal.classList.remove('show'); })
+      .catch(function(){ pkgErr.textContent = t('diamond.admin.error.save','Could not save prices. Please try again.'); pkgErr.classList.add('show'); })
+      .then(function(){ btn.disabled = false; btn.textContent = t('tournament.form.save','Save'); });
+  });
+  var passModal = document.getElementById('pass-modal'), passInput = document.getElementById('pass-price-input'), passErr = document.getElementById('pass-modal-err');
+  document.getElementById('pass-edit-btn').addEventListener('click', function(e){ e.stopPropagation(); passInput.value = weeklyPassPrice; passErr.classList.remove('show'); passModal.classList.add('show'); passInput.focus(); });
+  document.getElementById('pass-modal-cancel').addEventListener('click', function(){ passModal.classList.remove('show'); });
+  document.getElementById('pass-modal-save').addEventListener('click', function(){
+    var price = Number(passInput.value), btn = this;
+    if (!isFinite(price) || price <= 0){ passErr.textContent = t('diamond.admin.error.price','Enter a price above 0.'); passErr.classList.add('show'); return; }
+    weeklyPassPrice = price; btn.disabled = true; btn.textContent = t('tournament.form.saving','Saving…');
+    savePricing().then(function(){ passModal.classList.remove('show'); })
+      .catch(function(){ passErr.textContent = t('diamond.admin.error.save','Could not save prices. Please try again.'); passErr.classList.add('show'); })
+      .then(function(){ btn.disabled = false; btn.textContent = t('tournament.form.save','Save'); });
+  });
+
+  window.ZenithI18n.onLangChange = function(){
+    setAdminUI(); renderAll(); renderPayments(); if (payment) renderXfer(); showModeNotice(); update(); renderStrip(); syncBuyBar();
+    if (submitted && currentOrder) Z.renderOrder(document.getElementById('order-view'), currentOrder, { demo: currentDemo });
   };
-
-  try {
-    if (screenshotFile) {
-      const { mime, base64 } = await fileToBase64(screenshotFile);
-      payload.screenshotMime = mime;
-      payload.screenshotBase64 = base64;
-    }
-
-    const res = await fetch('/api/orders', {
-      method: 'POST',
-      headers: {'Content-Type':'application/json'},
-      body: JSON.stringify(payload),
-    });
-    if (!res.ok) throw new Error((await res.json()).error || 'Could not submit order.');
-    const data = await res.json();
-
-    document.getElementById('order-code').textContent = data.code;
-    document.getElementById('status').classList.add('show');
-    submitBtn.style.display = 'none';
-    document.getElementById('new-order').style.display = 'block';
-    document.getElementById('step-telegram').classList.add('done');
-    document.getElementById('step-review').classList.add('active');
-
-    pollTimer = setInterval(()=>pollOrder(data.code), 2500);
-  } catch (err) {
-    submitBtn.disabled = false;
-    submitBtn.textContent = t('diamond.submit');
-    alert(err.message);
-  }
-}
-
-async function pollOrder(code){
-  try {
-    const res = await fetch('/api/orders/' + code);
-    if (!res.ok) return;
-    const order = await res.json();
-
-    if (order.status === 'confirmed') {
-      clearInterval(pollTimer);
-      document.getElementById('step-review').classList.remove('active');
-      document.getElementById('step-review').classList.add('done');
-      document.getElementById('step-done').classList.add('done');
-      document.querySelector('#step-done .t-title').textContent = t('diamond.confirmed.title');
-      document.querySelector('#step-done .t-sub').textContent = t('diamond.confirmed.sub');
-      showVoucher(order);
-    } else if (order.status === 'rejected') {
-      clearInterval(pollTimer);
-      document.getElementById('step-review').classList.remove('active');
-      document.querySelector('#step-review .t-title').textContent = t('diamond.rejected.title');
-      document.querySelector('#step-review .t-title').style.color = 'var(--signal)';
-      document.querySelector('#step-review .t-sub').textContent = t('diamond.rejected.sub');
-    }
-  } catch (err) {
-  }
-}
-
-let voucherQrDrawn = false;
-
-function showVoucher(order){
-  document.getElementById('voucher-code').textContent = order.code;
-  document.getElementById('voucher-package').textContent = order.packageLabel;
-  document.getElementById('voucher-amount').textContent = (order.amount || 0).toLocaleString() + ' Ks';
-  document.getElementById('voucher-gameid').textContent =
-    order.gameId + (order.serverId ? ' (' + order.serverId + ')' : '');
-  document.getElementById('voucher-date').textContent =
-    new Date(order.createdAt || Date.now()).toLocaleString(undefined, {
-      day:'numeric', month:'short', year:'numeric', hour:'numeric', minute:'2-digit',
-    });
-  document.getElementById('voucher-method').textContent = order.paymentMethod;
-
-  if (!voucherQrDrawn && window.QRCode) {
-    voucherQrDrawn = true;
-    // Drawn once at a fixed high resolution — the .voucher-qr CSS (below)
-    // scales the resulting canvas/img to fill whatever size the container
-    // is at the current breakpoint (64px on phones, 88px on desktop),
-    // instead of leaving a mismatched gap around a fixed 64px code.
-    new QRCode(document.getElementById('voucher-qr'), {
-      text: 'https://zenithwbf.com',
-      width: 240,
-      height: 240,
-      colorDark: '#1B1030',
-      colorLight: '#F4EEFF',
-    });
-  }
-
-  document.getElementById('voucher-overlay').classList.add('show');
-}
-
-const voucherOverlay = document.getElementById('voucher-overlay');
-document.getElementById('voucher-close').addEventListener('click', () => {
-  voucherOverlay.classList.remove('show');
-});
-voucherOverlay.addEventListener('click', (e) => {
-  if (e.target === voucherOverlay) voucherOverlay.classList.remove('show');
-});
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && voucherOverlay.classList.contains('show')) {
-    voucherOverlay.classList.remove('show');
-  }
-});
-
-document.getElementById('voucher-save').addEventListener('click', () => {
-  const node = document.querySelector('.voucher');
-  if (!node || !window.html2canvas) return;
-  html2canvas(node, { backgroundColor: null, scale: 2 }).then((canvas) => {
-    const link = document.createElement('a');
-    link.download = 'zenith-voucher-' + (document.getElementById('voucher-code').textContent || 'order') + '.png';
-    link.href = canvas.toDataURL('image/png');
-    link.click();
-  });
-});
-
-document.getElementById('submit-btn').addEventListener('click', submitOrder);
-
-document.getElementById('new-order').addEventListener('click', ()=>{
-  location.reload();
-});
-
-/* ================= admin: unlock, edit/add/delete packages, edit pass price ================= */
-
-const adminToggle = document.getElementById('admin-toggle');
-
-// Admin login is intentionally not advertised in the UI — tap the logo 5
-// times quickly to reveal the passcode prompt. A single click still
-// behaves as a normal link to Home (slightly delayed so we can tell it
-// apart from the start of a 5-click sequence).
-let brandClicks = 0, brandClickTimer = null;
-const brandLink = document.getElementById('brand-link');
-brandLink.addEventListener('click', (e) => {
-  e.preventDefault();
-  brandClicks++;
-  clearTimeout(brandClickTimer);
-  if (brandClicks >= 5) {
-    brandClicks = 0;
-    adminToggle.click();
-    return;
-  }
-  brandClickTimer = setTimeout(() => {
-    const count = brandClicks;
-    brandClicks = 0;
-    if (count < 5) window.location.href = brandLink.href;
-  }, 450);
-});
-
-document.getElementById('mobile-menu-btn').addEventListener('click', () => {
-  document.querySelector('nav').classList.toggle('mobile-open');
-});
-const adminToggleLabel = document.getElementById('admin-toggle-label');
-const adminModal = document.getElementById('admin-modal');
-const adminInput = document.getElementById('admin-passcode-input');
-const adminErr = document.getElementById('admin-modal-err');
-
-async function verifyPasscode(pass){
-  try {
-    const res = await fetch('/api/tournaments/verify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-admin-passcode': pass },
-      body: '{}',
-    });
-    const data = await res.json();
-    return !!data.ok;
-  } catch (e) {
-    return false;
-  }
-}
-
-function setAdminUI(){
-  adminToggle.classList.toggle('on', isAdmin);
-  adminToggleLabel.textContent = isAdmin ? t('tournament.admin.unlocked','Admin mode') : t('tournament.admin.locked','Admin');
-  adminToggleLabel.setAttribute('data-i18n', isAdmin ? 'tournament.admin.unlocked' : 'tournament.admin.locked');
-}
-
-adminToggle.addEventListener('click', async () => {
-  if (isAdmin) {
-    isAdmin = false;
-    sessionStorage.removeItem(ADMIN_KEY);
-    setAdminUI();
-    renderAllGrids();
-    return;
-  }
-  adminErr.classList.remove('show');
-  adminInput.value = '';
-  adminModal.classList.add('show');
-  adminInput.focus();
-});
-
-document.getElementById('admin-modal-cancel').addEventListener('click', () => {
-  adminModal.classList.remove('show');
-});
-
-document.getElementById('admin-modal-submit').addEventListener('click', async () => {
-  const pass = adminInput.value;
-  const ok = await verifyPasscode(pass);
-  if (!ok) {
-    adminErr.classList.add('show');
-    return;
-  }
-  sessionStorage.setItem(ADMIN_KEY, pass);
-  isAdmin = true;
-  adminModal.classList.remove('show');
-  setAdminUI();
-  renderAllGrids();
-});
-adminInput.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') document.getElementById('admin-modal-submit').click();
-});
-
-/* silently re-verify a stored passcode on load (e.g. unlocked on the Tournament page already) */
-(async () => {
-  const stored = getPasscode();
-  if (stored) {
-    const ok = await verifyPasscode(stored);
-    if (ok) { isAdmin = true; } else { sessionStorage.removeItem(ADMIN_KEY); }
-    setAdminUI();
-    renderAllGrids();
-  }
 })();
-
-/* ---- add / edit package modal ---- */
-const pkgModal = document.getElementById('pkg-modal');
-const pkgModalTitle = document.getElementById('pkg-modal-title');
-const pkgModalErr = document.getElementById('pkg-modal-err');
-const pkgAmt = document.getElementById('pkg-amt');
-const pkgPrice = document.getElementById('pkg-price');
-let pkgEditing = null; // { group, idx } or null when adding
-
-window.openPkgAdd = function(group){
-  pkgEditing = { group, idx: null };
-  pkgModalTitle.textContent = t('diamond.admin.add.title','Add package');
-  pkgAmt.value = ''; pkgPrice.value = '';
-  pkgModalErr.classList.remove('show');
-  pkgModal.classList.add('show');
-  pkgAmt.focus();
-};
-
-window.openPkgEdit = function(group, idx){
-  const packs = group === 'diamond' ? diamondPacks : doublePacks;
-  const p = packs[idx];
-  if (!p) return;
-  pkgEditing = { group, idx };
-  pkgModalTitle.textContent = t('diamond.admin.edit.title','Edit package');
-  pkgAmt.value = p.amt; pkgPrice.value = p.price;
-  pkgModalErr.classList.remove('show');
-  pkgModal.classList.add('show');
-  pkgAmt.focus();
-};
-
-window.deletePkg = async function(group, idx){
-  if (!confirm(t('diamond.admin.delete.confirm','Remove this package?'))) return;
-  const packs = group === 'diamond' ? diamondPacks : doublePacks;
-  packs.splice(idx, 1);
-  try {
-    await savePricing();
-  } catch (e) {
-    alert(t('diamond.admin.error.save','Could not save prices. Please try again.'));
-  }
-};
-
-document.getElementById('pkg-modal-cancel').addEventListener('click', () => pkgModal.classList.remove('show'));
-
-document.getElementById('pkg-modal-save').addEventListener('click', async () => {
-  const amt = pkgAmt.value.trim();
-  const price = Number(pkgPrice.value);
-  if (!amt || !Number.isFinite(price) || price <= 0) {
-    pkgModalErr.textContent = t('diamond.admin.error.save','Could not save prices. Please try again.');
-    pkgModalErr.classList.add('show');
-    return;
-  }
-  const saveBtn = document.getElementById('pkg-modal-save');
-  saveBtn.disabled = true;
-  saveBtn.textContent = t('tournament.form.saving','Saving…');
-
-  const packs = pkgEditing.group === 'diamond' ? diamondPacks : doublePacks;
-  if (pkgEditing.idx === null) {
-    packs.push({ amt, price });
-  } else {
-    packs[pkgEditing.idx] = { amt, price };
-  }
-  packs.sort((a, b) => parseAmtValue(a.amt) - parseAmtValue(b.amt));
-
-  try {
-    await savePricing();
-    pkgModal.classList.remove('show');
-  } catch (e) {
-    pkgModalErr.textContent = t('diamond.admin.error.save','Could not save prices. Please try again.');
-    pkgModalErr.classList.add('show');
-  } finally {
-    saveBtn.disabled = false;
-    saveBtn.textContent = t('tournament.form.save','Save');
-  }
-});
-
-/* ---- edit weekly pass price modal ---- */
-const passModal = document.getElementById('pass-modal');
-const passPriceInput = document.getElementById('pass-price-input');
-const passModalErr = document.getElementById('pass-modal-err');
-
-document.getElementById('pass-edit-btn').addEventListener('click', (e) => {
-  e.stopPropagation();
-  passPriceInput.value = weeklyPassPrice;
-  passModalErr.classList.remove('show');
-  passModal.classList.add('show');
-  passPriceInput.focus();
-});
-document.getElementById('pass-modal-cancel').addEventListener('click', () => passModal.classList.remove('show'));
-
-document.getElementById('pass-modal-save').addEventListener('click', async () => {
-  const price = Number(passPriceInput.value);
-  if (!Number.isFinite(price) || price <= 0) {
-    passModalErr.textContent = t('diamond.admin.error.save','Could not save prices. Please try again.');
-    passModalErr.classList.add('show');
-    return;
-  }
-  const saveBtn = document.getElementById('pass-modal-save');
-  saveBtn.disabled = true;
-  saveBtn.textContent = t('tournament.form.saving','Saving…');
-  weeklyPassPrice = price;
-  try {
-    await savePricing();
-    passModal.classList.remove('show');
-  } catch (e) {
-    passModalErr.textContent = t('diamond.admin.error.save','Could not save prices. Please try again.');
-    passModalErr.classList.add('show');
-  } finally {
-    saveBtn.disabled = false;
-    saveBtn.textContent = t('tournament.form.save','Save');
-  }
-});
-
-// re-render admin-dependent bits when the language changes
-window.ZenithI18n = window.ZenithI18n || {};
-const prevOnLangChange = window.ZenithI18n.onLangChange;
-window.ZenithI18n.onLangChange = function(lang, dict){
-  if (prevOnLangChange) prevOnLangChange(lang, dict);
-  setAdminUI();
-  renderAllGrids();
-};
 </script>
-
 </body>
 </html>

@@ -2,191 +2,159 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Zenith Esports — Customer Service</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+Myanmar:wght@500;600;700&family=Noto+Sans+Thai:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/theme.css">
-<style>
-  :root{
-    --void:#080B1C; --void-rgb:8,11,28; --panel:#101833; --panel-raised:#18213E; --line:#26305A;
-    --violet:#8B5CF6; --violet-dim:#4C3592; --cyan:#4FE0E8; --signal:#FF3E9A;
-    --hi:#EEF1FF; --mid:#A9B3DA; --dim:#6E779F; --radius:14px;
-  }
-  *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;}
-  body{
-    background:var(--void);
-    color:var(--hi); font-family:var(--font-main); font-weight:500; min-height:100vh;
-  }
-  a{color:inherit;text-decoration:none;}
-  header{
-    display:flex;align-items:center;justify-content:space-between;
-    padding:20px 48px;border-bottom:1px solid var(--line);
-    position:sticky;top:0;z-index:30;background:rgba(var(--void-rgb),0.85);backdrop-filter:blur(10px);
-  }
-  .brand{display:flex;align-items:center;gap:10px;font-family:var(--font-main);font-weight:700;font-size:17px;letter-spacing:0.3px;}
-  .brand .mark{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff;}
-  .brand .mark img{width:100%;height:100%;object-fit:contain;display:block;}
-  nav{display:flex;gap:34px;font-weight:600;font-size:15px;color:var(--mid);}
-  nav a.active{color:var(--hi);position:relative;}
-  nav a.active::after{content:"";position:absolute;left:0;right:0;bottom:-22px;height:2px;background:var(--violet);}
-  nav a:hover{color:var(--hi);}
-  .mobile-menu-btn{
-    display:none;background:none;border:1px solid var(--line);border-radius:8px;
-    color:var(--hi);font-size:18px;cursor:pointer;padding:6px 10px;line-height:1;
-  }
-  @media (max-width:900px){
-    header{padding:16px 20px;position:relative;}
-    nav{
-      display:none;position:absolute;top:100%;left:0;right:0;z-index:29;
-      flex-direction:column;gap:0;background:var(--panel);border-bottom:1px solid var(--line);
-      padding:8px 20px 14px;box-shadow:0 12px 24px rgba(0,0,0,0.35);
-    }
-    nav.mobile-open{display:flex;}
-    nav a{padding:13px 0;border-bottom:1px solid var(--line);}
-    nav a:last-child{border-bottom:none;}
-    nav a.active::after{display:none;}
-    .mobile-menu-btn{display:inline-flex;align-items:center;justify-content:center;}
-  }
-
-  .hero{padding:56px 48px 20px;text-align:center;}
-  .eyebrow{
-    font-family:var(--font-main);font-weight:600;font-size:12px;letter-spacing:2px;
-    color:var(--cyan);text-transform:uppercase;margin:0 0 14px;
-  }
-  h1{
-    font-family:var(--font-main);font-weight:800;font-size:40px;line-height:1.4;
-    margin:0 0 12px;letter-spacing:0.5px;
-    background:linear-gradient(180deg, var(--hi), var(--mid));
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-  }
-  .hero p{color:var(--mid);font-size:16px;max-width:560px;line-height:1.65;margin:0 auto;}
-  @media (max-width:900px){ .hero{padding:40px 20px 10px;} h1{font-size:30px;} }
-
-  .contact-wrap{max-width:1000px;margin:0 auto;padding:36px 48px 20px;}
-  @media (max-width:900px){ .contact-wrap{padding:24px 20px 10px;} }
-
-  .contact-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;max-width:640px;margin:0 auto;}
-  @media (max-width:620px){ .contact-grid{grid-template-columns:1fr;} }
-
-  .contact-card{
-    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
-    padding:28px 22px;text-align:center;
-    display:flex;flex-direction:column;align-items:center;gap:10px;
-    transition:border-color .15s, transform .15s, box-shadow .15s;
-  }
-  .contact-card:hover{border-color:var(--violet-dim);transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,0.35);}
-  .contact-card .icon{
-    width:56px;height:56px;border-radius:16px;
-    display:flex;align-items:center;justify-content:center;font-size:26px;
-    background:linear-gradient(135deg,var(--violet),#6D3FE0);
-    box-shadow:0 8px 20px rgba(139,92,246,0.35);
-  }
-  .contact-card .icon img{width:56px;height:56px;border-radius:16px;display:block;}
-  .contact-card .label{font-family:var(--font-main);font-weight:700;font-size:15px;margin-top:4px;}
-  .contact-card .value{
-    font-family:var(--font-main);font-weight:600;font-size:14px;color:var(--mid);
-    letter-spacing:0.5px;word-break:break-all;
-  }
-  .contact-card .cta{
-    margin-top:8px;display:inline-block;padding:10px 22px;border-radius:10px;
-    background:var(--violet);color:#fff;font-weight:700;font-size:13px;letter-spacing:0.3px;
-    transition:transform .15s, box-shadow .15s;
-  }
-  .contact-card .cta:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(139,92,246,0.4);}
-  .contact-card.telegram .icon{background:transparent;box-shadow:none;}
-  .contact-card.telegram .cta{background:#2AA9C7;}
-  .contact-card.telegram .cta:hover{box-shadow:0 8px 20px rgba(42,169,199,0.4);}
-  .contact-card.viber .icon{background:transparent;box-shadow:none;}
-  .contact-card.viber .cta{background:#B4257A;}
-  .contact-card.viber .cta:hover{box-shadow:0 8px 20px rgba(180,37,122,0.4);}
-
-  .service-note{
-    max-width:1000px;margin:26px auto 60px;padding:16px 20px;
-    background:var(--panel);border:1px solid var(--line);border-radius:12px;
-    color:var(--mid);font-size:13px;line-height:1.6;text-align:center;
-  }
-  @media (max-width:900px){ .service-note{margin:20px 20px 48px;} }
-  .service-hours{
-    text-align:center;color:var(--dim);font-size:12px;letter-spacing:1px;
-    text-transform:uppercase;font-family:var(--font-main);font-weight:600;margin-top:6px;
-  }
-
-  footer{
-    display:flex;justify-content:space-between;padding:26px 48px;
-    border-top:1px solid var(--line);color:var(--dim);font-size:13px;
-  }
-  @media (max-width:640px){ footer{flex-direction:column;gap:8px;padding:22px 20px;} }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Customer support — Zenith Esports</title>
+<meta name="description" content="Contact Zenith Esports on Telegram or Viber about a diamond order or a tournament.">
+<meta name="theme-color" content="#F5F5F7">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Zenith Esports">
+<meta property="og:title" content="Customer support — Zenith Esports">
+<meta property="og:description" content="Contact Zenith Esports on Telegram or Viber about a diamond order or a tournament.">
+<meta property="og:image" content="assets/img/diamond-hero.png">
+<script>(function(d){d.classList.add('js');try{var l=localStorage.getItem('zenith-lang');if(l)d.setAttribute('data-lang',l);}catch(e){}var t=null;try{t=localStorage.getItem('zenith-theme');}catch(e){}var dark=t==='dark'||(t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);d.setAttribute('data-theme',dark?'dark':'light');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dark?'#000000':'#F5F5F7');})(document.documentElement);</script>
+<link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/zenith.css">
 </head>
 <body>
-
-<header>
-  <a class="brand" href="/" id="brand-link"><span class="mark"><img src="assets/zenith-logo.png" alt="Zenith Esports"></span>ZENITH ESPORTS</a>
-  <nav>
-    <a href="/" data-i18n="nav.home">Home</a>
-    <a href="/tournament" data-i18n="nav.tournament">Tournament</a>
-    <a href="/diamond-plan" data-i18n="nav.diamond">Diamond</a>
-    <a href="/news" data-i18n="nav.news">News</a>
-    <a href="/customer-service" class="active" data-i18n="nav.service">Customer Service</a>
-  </nav>
-  <div class="hdr-controls">
-    <div class="lang-switch" role="group" aria-label="Language">
-      <div class="pill"></div>
-      <button type="button" data-lang="mm">MM</button>
-      <button type="button" data-lang="en">EN</button>
-      <button type="button" data-lang="th">TH</button>
+<a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
+<header class="site-header" id="site-header">
+  <div class="container hdr-inner">
+    <a class="brand" href="/" id="brand-link" aria-label="Zenith Esports">
+      <img class="logo-l" src="assets/img/zenith-mark-black.png" alt="" width="21" height="24"><img class="logo-d" src="assets/img/zenith-mark-white.png" alt="" width="21" height="24"><span>Zenith</span>
+    </a>
+    <nav class="main-nav" id="main-nav" aria-label="Main">
+      <a href="/" data-i18n="nav.home">Home</a>
+      <a href="/diamond-plan" data-i18n="nav.topup">Top up</a>
+      <a href="/order-status" data-i18n="tab.orders">Orders</a>
+      <a href="/tournament" data-i18n="nav.tournament">Tournaments</a>
+      <a href="/news" data-i18n="nav.news">News</a>
+      <a href="/customer-service" data-i18n="nav.service">Support</a>
+    </nav>
+    <div class="hdr-actions">
+      <button type="button" class="admin-toggle" id="admin-toggle"><span id="admin-toggle-label">Admin</span></button>
+      <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria="more.language">
+        <button type="button" data-lang="mm" aria-label="မြန်မာ">MM</button>
+        <button type="button" data-lang="en" aria-label="English">EN</button>
+        <button type="button" data-lang="th" aria-label="ไทย">TH</button>
+      </div>
+      <button type="button" class="icon-btn theme-btn" id="theme-btn" aria-label="Dark mode">
+        <svg class="zi ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="zi ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+      </button>
+      <a class="icon-btn hdr-track" href="/order-status" data-i18n-aria="nav.track" data-i18n-title="nav.track" aria-label="Track order" title="Track order"><span data-icon="receipt"></span></a>
     </div>
-    <button type="button" class="theme-toggle" aria-label="Toggle light / dark mode">
-      <span class="icon-wrap">
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><g class="ray"><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></g></svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.7 15.2A8.5 8.5 0 1 1 8.8 3.3a7 7 0 0 0 11.9 11.9Z"/></svg>
-      </span>
-    </button>
   </div>
-  <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu">☰</button>
 </header>
 
-<div class="hero reveal">
-  <p class="eyebrow" data-i18n="service.eyebrow">We're here to help</p>
-  <h1 data-i18n="service.title">Customer Service</h1>
-  <p data-i18n="service.desc">Run into an issue with an order, or just have a question? Reach our team directly — we usually reply within minutes.</p>
-</div>
-
-<div class="contact-wrap">
-  <div class="contact-grid reveal-stagger">
-    <div class="contact-card telegram">
-      <div class="icon"><img src="assets/telegram-icon.png" alt="Telegram"></div>
-      <div class="label" data-i18n="service.telegram.label">Telegram</div>
-      <div class="value">@Zenithdiamond2026</div>
-      <a class="cta" href="https://t.me/Zenithdiamond2026" target="_blank" rel="noopener" data-i18n="service.telegram.cta">Message us</a>
+<main id="main">
+  <section class="page-head">
+    <div class="container">
+      <h1 data-i18n="service.title">Customer support</h1>
+      <p class="lead" data-i18n="service.desc">A problem with an order, or a question before you buy? Message our team directly. We usually reply within minutes.</p>
     </div>
-    <div class="contact-card viber">
-      <div class="icon"><img src="assets/viber-icon.png" alt="Viber"></div>
-      <div class="label" data-i18n="service.viber.label">Viber</div>
-      <div class="value">09 698 376 511</div>
-      <a class="cta" href="viber://chat?number=%2B959698376511" data-i18n="service.viber.cta">Message us</a>
+  </section>
+
+  <div class="container support-cols">
+    <div id="contact">
+      <div class="support-hero">
+        <h2 data-i18n="support.hero.title">Message us any time</h2>
+        <p data-i18n="support.hero.text">We reply every day, usually within minutes. Have your order number ready.</p>
+        <div class="contact-btns">
+          <a class="contact-btn" data-contact="telegram" href="#" target="_blank" rel="noopener"><img src="assets/telegram-icon.png" alt="" width="24" height="24"><span>Telegram</span></a>
+          <a class="contact-btn" data-contact="viber" href="#"><img src="assets/viber-icon.png" alt="" width="24" height="24"><span>Viber</span></a>
+        </div>
+        <div class="contact-meta"><a data-contact="telegram" href="#" target="_blank" rel="noopener"><span data-contact-value>@Zenithdiamond2026</span></a><a data-contact="viber" href="#"><span data-contact-value>09 698 376 511</span></a></div>
+      </div>
+      <div class="list-card">
+        <a class="list-row" href="/order-status">
+          <span class="lr-ic" data-icon="receipt"></span>
+          <span class="lr-txt"><span data-i18n="footer.track">Track an order</span><small data-i18n="service.f2.text">See where your order is at any time.</small></span>
+          <span class="lr-chev" data-icon="chevron"></span>
+        </a>
+        <div class="list-row">
+          <span class="lr-ic" data-icon="info"></span>
+          <span class="lr-txt"><span data-i18n="service.f1.title">Have your order number ready</span><small data-i18n="service.note">Include your order number, for example ZE-1234, when you message us about an order.</small></span>
+        </div>
+      </div>
+    </div>
+    <div id="faq">
+      <h2 class="group-title" style="font-size:clamp(20px,2.4vw,28px);color:var(--ink);margin:4px 4px 0;font-weight:800" data-i18n="support.faq">Questions and answers</h2>
+      <div class="faq-list" data-accordion>
+        <details><summary><span data-i18n="faq.q1">Q</span><span class="pm"></span></summary><p class="ans" data-i18n="faq.a1">A</p></details>
+        <details><summary><span data-i18n="faq.q2">Q</span><span class="pm"></span></summary><p class="ans" data-i18n="faq.a2">A</p></details>
+        <details><summary><span data-i18n="faq.q4">Q</span><span class="pm"></span></summary><p class="ans" data-i18n="faq.a4">A</p></details>
+        <details><summary><span data-i18n="faq.q3">Q</span><span class="pm"></span></summary><p class="ans" data-i18n="faq.a3">A</p></details>
+        <details><summary><span data-i18n="faq.q5">Q</span><span class="pm"></span></summary><p class="ans" data-i18n="faq.a5">A</p></details>
+        <details><summary><span data-i18n="faq.q6">Q</span><span class="pm"></span></summary><p class="ans" data-i18n="faq.a6">A</p></details>
+      </div>
     </div>
   </div>
-  <div class="service-hours" data-i18n="service.hours">Available daily · Fast response times</div>
-</div>
+</main>
 
-<div class="service-note reveal" data-i18n="service.note">
-  Please have your order code ready (e.g. ZE-1234) if you're contacting us about an existing order.
-</div>
-
-<footer>
-  <span data-i18n="footer.est">EST 2026</span>
-  <span data-i18n="footer.tagline">Beyond the peak — Zenith Esports</span>
+<footer class="site-footer">
+  <div class="container">
+    <div class="ft-grid">
+      <div class="ft-brand">
+        <a class="brand" href="/"><img class="logo-l" src="assets/img/zenith-mark-black.png" alt="" width="22" height="25"><img class="logo-d" src="assets/img/zenith-mark-white.png" alt="" width="22" height="25"><span>Zenith Esports</span></a>
+        <p data-i18n="footer.about">MLBB diamond top-ups and community tournaments, run by Zenith Esports since 2026.</p>
+        <div class="ft-contact">
+          <a data-contact="telegram" href="#" target="_blank" rel="noopener"><img src="assets/telegram-icon.png" alt="" width="26" height="26">Telegram</a>
+          <a data-contact="viber" href="#"><img src="assets/viber-icon.png" alt="" width="26" height="26">Viber</a>
+        </div>
+      </div>
+      <div class="ft-col">
+        <h4 data-i18n="footer.store">Store</h4>
+        <ul>
+          <li><a href="/diamond-plan" data-i18n="footer.topup">Top up diamonds</a></li>
+          <li><a href="/diamond-plan?tab=double" data-i18n="footer.promotions">Promotions</a></li>
+          <li><a href="/#how" data-i18n="footer.how">How it works</a></li>
+          <li><a href="/order-status" data-i18n="footer.track">Track an order</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4 data-i18n="footer.company">Zenith</h4>
+        <ul>
+          <li><a href="/#about" data-i18n="footer.aboutus">About us</a></li>
+          <li><a href="/tournament" data-i18n="footer.tournaments">Tournaments</a></li>
+          <li><a href="/news" data-i18n="footer.news">News</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4 data-i18n="footer.help">Help</h4>
+        <ul>
+          <li><a href="/customer-service#faq" data-i18n="footer.faq">FAQ</a></li>
+          <li><a href="/customer-service" data-i18n="footer.support">Customer support</a></li>
+          <li><a href="/customer-service#contact" data-i18n="footer.contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4 data-i18n="footer.legal">Legal</h4>
+        <ul>
+          <li><a href="/terms" data-i18n="footer.terms">Terms &amp; Conditions</a></li>
+          <li><a href="/privacy" data-i18n="footer.privacy">Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ft-bottom">
+      <span>© 2026 Zenith Esports</span>
+      <p data-i18n="footer.disclaimer">Mobile Legends: Bang Bang is a trademark of Moonton. Zenith Esports is not affiliated with or endorsed by Moonton.</p>
+    </div>
+  </div>
 </footer>
-
-<script src="js/app-shared.js"></script>
-<script>
-document.getElementById('mobile-menu-btn').addEventListener('click', () => {
-  document.querySelector('nav').classList.toggle('mobile-open');
-});
-</script>
+<nav class="tabbar" id="tabbar" aria-label="App" data-i18n-aria="tab.aria">
+  <a href="/" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M3.5 10.6 12 3.5l8.5 7.1V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></svg><span data-i18n="tab.home">Home</span></a>
+  <a href="/diamond-plan" data-tab="topup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M6 4h12l3 5-9 11L3 9z"/><path class="k" d="M3 9h18"/></svg><span data-i18n="tab.topup">Top up</span></a>
+  <a href="/order-status" data-tab="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path class="k" d="M9 8h6M9 12h6"/></svg><span data-i18n="tab.orders">Orders</span></a>
+  <a href="/tournament" data-tab="events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 21h6"/></svg><span data-i18n="tab.events">Events</span></a>
+  <a href="/more" data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="currentColor" stroke="none"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></g></svg><span data-i18n="tab.more">More</span></a>
+</nav>
+<script src="js/zenith-config.js"></script>
+<script src="js/zenith-i18n.js"></script>
+<script src="js/zenith-i18n-site.js"></script>
+<script src="js/zenith-i18n-app.js"></script>
+<script src="js/zenith-core.js"></script>
 </body>
 </html>

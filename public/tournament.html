@@ -2,402 +2,251 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Zenith Esports — Tournament</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+Myanmar:wght@500;600;700&family=Noto+Sans+Thai:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/theme.css">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tournaments — Zenith Esports</title>
+<meta name="description" content="Zenith Esports community Mobile Legends tournaments: upcoming events, registration, results and streams.">
+<meta name="theme-color" content="#F5F5F7">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Zenith Esports">
+<meta property="og:title" content="Tournaments — Zenith Esports">
+<meta property="og:description" content="Zenith Esports community Mobile Legends tournaments: upcoming events, registration, results and streams.">
+<meta property="og:image" content="assets/img/diamond-hero.png">
+<script>(function(d){d.classList.add('js');try{var l=localStorage.getItem('zenith-lang');if(l)d.setAttribute('data-lang',l);}catch(e){}var t=null;try{t=localStorage.getItem('zenith-theme');}catch(e){}var dark=t==='dark'||(t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);d.setAttribute('data-theme',dark?'dark':'light');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dark?'#000000':'#F5F5F7');})(document.documentElement);</script>
+<link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/zenith.css">
 <style>
-  :root{
-    --void:#080B1C; --void-rgb:8,11,28; --panel:#101833; --panel-raised:#18213E; --line:#26305A;
-    --violet:#8B5CF6; --violet-dim:#4C3592; --cyan:#4FE0E8; --signal:#FF3E9A;
-    --hi:#EEF1FF; --mid:#A9B3DA; --dim:#6E779F; --radius:14px;
-  }
-  *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;}
-  body{
-    background:var(--void);
-    color:var(--hi); font-family:var(--font-main); font-weight:500; min-height:100vh;
-  }
-  a{color:inherit;text-decoration:none;}
-  button{font-family:var(--font-main);}
-  header{
-    display:flex;align-items:center;justify-content:space-between;
-    padding:20px 48px;border-bottom:1px solid var(--line);
-    position:sticky;top:0;z-index:30;background:rgba(var(--void-rgb),0.85);backdrop-filter:blur(10px);
-  }
-  .brand{display:flex;align-items:center;gap:10px;font-family:var(--font-main);font-weight:700;font-size:17px;letter-spacing:0.3px;}
-  .brand .mark{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff;}
-  .brand .mark img{width:100%;height:100%;object-fit:contain;display:block;}
-  nav{display:flex;gap:34px;font-weight:600;font-size:15px;color:var(--mid);}
-  nav a.active{color:var(--hi);position:relative;}
-  nav a.active::after{content:"";position:absolute;left:0;right:0;bottom:-22px;height:2px;background:var(--violet);}
-  nav a:hover{color:var(--hi);}
-  .mobile-menu-btn{
-    display:none;background:none;border:1px solid var(--line);border-radius:8px;
-    color:var(--hi);font-size:18px;cursor:pointer;padding:6px 10px;line-height:1;
-  }
-  @media (max-width:900px){
-    header{padding:16px 20px;position:relative;}
-    nav{
-      display:none;position:absolute;top:100%;left:0;right:0;z-index:29;
-      flex-direction:column;gap:0;background:var(--panel);border-bottom:1px solid var(--line);
-      padding:8px 20px 14px;box-shadow:0 12px 24px rgba(0,0,0,0.35);
-    }
-    nav.mobile-open{display:flex;}
-    nav a{padding:13px 0;border-bottom:1px solid var(--line);}
-    nav a:last-child{border-bottom:none;}
-    nav a.active::after{display:none;}
-    .mobile-menu-btn{display:inline-flex;align-items:center;justify-content:center;}
-  }
-
-  /* ---------- admin toggle pill in header ---------- */
-  .admin-toggle{
-    display:none;align-items:center;gap:6px;
-    background:var(--panel);border:1px solid var(--line);border-radius:999px;
-    padding:8px 14px;font-size:12px;font-weight:700;letter-spacing:0.3px;cursor:pointer;color:var(--dim);
-  }
-  .admin-toggle:hover{border-color:var(--violet-dim);color:var(--hi);}
-  .admin-toggle.on{display:flex;background:linear-gradient(135deg,var(--violet),#6D3FE0);border-color:transparent;color:#fff;}
-
-  /* ---------- hero ----------
-     Kept deliberately short: this page's job is to show the tournament
-     rails, and every pixel spent here pushed "Past Tournaments" below the
-     fold on a laptop screen. */
-  .hero{padding:30px 48px 4px;}
-  .eyebrow{
-    font-family:var(--font-main);font-weight:600;font-size:11.5px;letter-spacing:2px;
-    color:var(--cyan);text-transform:uppercase;margin:0 0 9px;
-  }
-  h1{
-    font-family:var(--font-main);font-weight:800;font-size:31px;line-height:1.25;
-    margin:0 0 8px;letter-spacing:0.4px;
-    background:linear-gradient(180deg, var(--hi), var(--mid));
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-  }
-  .hero p{color:var(--mid);font-size:14.5px;max-width:560px;line-height:1.55;margin:0;}
-  @media (max-width:900px){ .hero{padding:26px 20px 4px;} h1{font-size:27px;} }
-  /* Laptop-height screens: drop the blurb so both rails clear the fold.
-     Most laptops are 800–950px tall, which is exactly the range where the
-     second rail would otherwise be pushed off. */
-  @media (min-width:901px) and (max-height:950px){
-    .hero{padding:20px 48px 2px;}
-    .hero p{display:none;}
-    h1{font-size:27px;}
-  }
-  /* Very short screens (13" laptops, scaled displays): squeeze further. */
-  @media (min-width:901px) and (max-height:820px){
-    .hero{padding:14px 48px 2px;}
-    h1{font-size:24px;margin:0 0 6px;}
-    .eyebrow{margin:0 0 7px;}
-  }
-
-  .create-bar{padding:8px 48px 0;display:flex;justify-content:flex-end;}
-  @media (max-width:900px){ .create-bar{padding:8px 20px 0;} }
-  .create-btn{
-    display:none;align-items:center;gap:8px;
-    background:var(--violet);color:#fff;border:none;border-radius:10px;
-    padding:11px 20px;font-weight:700;font-size:13px;letter-spacing:0.3px;cursor:pointer;
-    box-shadow:0 8px 22px rgba(139,92,246,0.35);
-  }
-  .create-btn.show{display:inline-flex;}
-  .create-btn:hover{transform:translateY(-1px);}
-
-  /* ---------- tournament sections ---------- */
-  .t-section{padding:14px 48px 6px;}
-  @media (max-width:900px){ .t-section{padding:14px 20px 6px;} }
-  .t-section h2{
-    font-family:var(--font-main);font-weight:700;font-size:16px;margin:0 0 10px;
-    display:flex;align-items:center;gap:10px;color:var(--hi);
-  }
-  .t-section h2 .dot{width:8px;height:8px;border-radius:50%;background:var(--violet);}
-  .t-section.past h2 .dot{background:var(--dim);}
-
-  /* Each section is a single horizontally-scrolling row rather than a
-     wrapping grid. On a wide monitor a 3-column grid stretched one card to
-     ~800px, which pushed "Past Tournaments" off screen; fixed-width cards
-     keep both sections visible at once and simply scroll sideways as more
-     tournaments are added. */
-  .t-rail-wrap{position:relative;}
-  .t-rail{
-    display:flex;gap:16px;overflow-x:auto;overflow-y:hidden;
+.create-bar{padding:8px 48px 0;display:flex;justify-content:flex-end;}
+@media (max-width:900px){
+.create-bar{padding:8px 20px 0;}
+}
+.t-section{padding:14px 48px 6px;}
+@media (max-width:900px){
+.t-section{padding:14px 20px 6px;}
+}
+.t-section h2{font-family:var(--font-main);font-weight:700;font-size:16px;margin:0 0 10px;
+    display:flex;align-items:center;gap:10px;color:var(--hi);}
+.t-section h2 .dot{width:8px;height:8px;border-radius:50%;background:var(--violet);}
+.t-section.past h2 .dot{background:var(--dim);}
+.t-rail-wrap{position:relative;}
+.t-rail{display:flex;gap:16px;overflow-x:auto;overflow-y:hidden;
     scroll-snap-type:x mandatory;scroll-behavior:smooth;
     padding-bottom:10px;
-    /* room for the hover-lift so the cards aren't clipped mid-animation */
+    
     padding-top:4px;
-    scrollbar-width:thin;scrollbar-color:var(--violet-dim) transparent;
-  }
-  .t-rail::-webkit-scrollbar{height:8px;}
-  .t-rail::-webkit-scrollbar-track{background:transparent;}
-  .t-rail::-webkit-scrollbar-thumb{background:var(--line);border-radius:999px;}
-  .t-rail:hover::-webkit-scrollbar-thumb{background:var(--violet-dim);}
-  .t-rail > *{scroll-snap-align:start;}
-  /* Fixed width so cards stay a readable size no matter how wide the
-     monitor is, and flex-shrink:0 so they queue up instead of squashing. */
-  .t-rail > .t-card{flex:0 0 300px;}
-  @media (max-width:520px){ .t-rail > .t-card{flex-basis:78vw;} }
-
-  /* Arrow buttons — desktop affordance for the rail. Hidden by default and
-     revealed by JS only when the row actually overflows. */
-  .t-rail-nav{
-    display:none;position:absolute;top:50%;transform:translateY(-50%);z-index:4;
+    scrollbar-width:thin;scrollbar-color:var(--violet-dim) transparent;}
+.t-rail::-webkit-scrollbar{height:8px;}
+.t-rail::-webkit-scrollbar-track{background:transparent;}
+.t-rail::-webkit-scrollbar-thumb{background:var(--line);border-radius:999px;}
+.t-rail:hover::-webkit-scrollbar-thumb{background:var(--violet-dim);}
+.t-rail > *{scroll-snap-align:start;}
+.t-rail > .t-card{flex:0 0 300px;}
+@media (max-width:520px){
+.t-rail > .t-card{flex-basis:78vw;}
+}
+.t-rail-nav{display:none;position:absolute;top:50%;transform:translateY(-50%);z-index:4;
     width:38px;height:38px;border-radius:50%;cursor:pointer;
     background:var(--panel-raised);border:1px solid var(--line);color:var(--hi);
     font-size:20px;line-height:1;align-items:center;justify-content:center;
-    box-shadow:0 6px 18px rgba(0,0,0,0.35);transition:background .15s,border-color .15s;
-  }
-  .t-rail-nav:hover{background:var(--violet);border-color:transparent;}
-  .t-rail-nav.show{display:flex;}
-  .t-rail-nav.prev{left:-14px;}
-  .t-rail-nav.next{right:-14px;}
-  /* Touch devices scroll the rail directly; arrows would only get in the way. */
-  @media (hover:none){ .t-rail-nav{display:none !important;} }
-
-  .t-card{
-    position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:0 6px 18px rgba(0,0,0,0.147);transition:background .15s,border-color .15s;}
+.t-rail-nav:hover{background:var(--violet);border-color:transparent;}
+.t-rail-nav.show{display:flex;}
+.t-rail-nav.prev{left:-14px;}
+.t-rail-nav.next{right:-14px;}
+@media (hover:none){
+.t-rail-nav{display:none !important;}
+}
+.t-card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
     padding:14px 13px 13px;display:flex;flex-direction:column;gap:6px;
-    transition:border-color .15s, transform .12s, box-shadow .15s;
-  }
-  .t-card:hover{border-color:var(--violet-dim);transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,0.3);}
-  .t-badge{
-    align-self:flex-start;font-size:10px;font-weight:700;letter-spacing:0.5px;
+    transition:border-color .15s, transform .12s, box-shadow .15s;}
+.t-card:hover{border-color:var(--violet-dim);transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,0.126);}
+.t-badge{align-self:flex-start;font-size:10px;font-weight:700;letter-spacing:0.5px;
     padding:3px 9px;border-radius:6px;font-family:var(--font-main);font-weight:600;
-    background:rgba(139,92,246,0.18);color:var(--violet);
-  }
-  .t-badge.past{background:rgba(108,96,137,0.2);color:var(--dim);}
-  /* Overlaid on the artwork when the card has one, so it costs no height. */
-  .t-card.has-cover .t-badge{
-    position:absolute;top:9px;left:9px;z-index:2;
+    background:rgba(0,0,0,0.024);color:var(--violet);}
+.t-badge.past{background:rgba(0,0,0,0.021);color:var(--dim);}
+.t-card.has-cover .t-badge{position:absolute;top:9px;left:9px;z-index:2;
     background:rgba(6,9,24,0.72);color:#EEF1FF;backdrop-filter:blur(4px);
-    border:1px solid rgba(180,164,220,0.3);
-  }
-  .t-card.has-cover .t-badge.past{background:rgba(6,9,24,0.72);color:var(--mid);}
-  .t-icon{font-size:28px;line-height:1;margin-top:2px;}
-  .t-title{font-family:var(--font-main);font-weight:700;font-size:14px;line-height:1.5;color:var(--hi);}
-  .t-meta{display:flex;flex-direction:column;gap:2px;margin-top:1px;}
-  .t-meta div{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;line-height:1.45;}
-  .t-meta .k{color:var(--dim);}
-  .t-meta .v{color:var(--mid);font-weight:600;text-align:right;}
-  /* Clamped so a long description can't stretch one card and leave the
-     whole rail ragged (and taller than the screen allows). */
-  .t-desc{
-    font-size:11.5px;color:var(--dim);line-height:1.45;margin-top:3px;
-    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-  }
-  .t-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;}
-  .t-link-btn{
-    display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;
+    border:1px solid rgba(180,164,220,0.3);}
+.t-card.has-cover .t-badge.past{background:rgba(6,9,24,0.72);color:#C7C7CC;}
+.t-icon{font-size:28px;line-height:1;margin-top:2px;}
+.t-title{font-family:var(--font-main);font-weight:700;font-size:14px;line-height:1.5;color:var(--hi);}
+.t-meta{display:flex;flex-direction:column;gap:2px;margin-top:1px;}
+.t-meta div{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;line-height:1.45;}
+.t-meta .k{color:var(--dim);}
+.t-meta .v{color:var(--mid);font-weight:600;text-align:right;}
+.t-desc{font-size:11.5px;color:var(--dim);line-height:1.45;margin-top:3px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.t-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;}
+.t-link-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;
     font-size:10.5px;font-weight:700;border:1px solid var(--line);color:var(--hi);
-    transition:transform .12s, border-color .12s;
-  }
-  .t-link-btn:hover{transform:translateY(-1px);}
-  .t-link-btn .link-icon{width:15px;height:15px;object-fit:contain;display:block;flex-shrink:0;}
-  .t-link-btn .link-icon-emoji{font-size:13px;line-height:1;}
-  .t-link-btn.youtube{background:rgba(255,0,0,0.12);border-color:rgba(255,0,0,0.35);color:#FF4B4B;}
-  .t-link-btn.facebook{background:rgba(24,119,242,0.12);border-color:rgba(24,119,242,0.35);color:#4E9BFF;}
-  .t-link-btn.generic{background:var(--panel-raised);}
-  .t-link-btn.register{background:rgba(139,92,246,0.14);border-color:var(--violet-dim);color:var(--violet);}
-  .t-link-btn.rules{background:var(--panel-raised);border-color:var(--line);color:var(--mid);}
-  .reg-toggle{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:var(--hi);cursor:pointer;}
-  .reg-toggle input{width:16px;height:16px;accent-color:var(--violet);cursor:pointer;}
-  .field-hint{font-size:11.5px;color:var(--dim);margin:7px 0 0;line-height:1.5;}
-  /* Bleeds to the card edges: the negative margins must stay in step with
-     .t-card's padding (14px top / 13px sides) or the image sits inset.
-     A fixed height rather than an aspect ratio — at 300px wide, 16/9 came
-     out 169px tall, which alone was enough to push the second rail off a
-     laptop screen. */
-  .t-cover{
-    width:calc(100% + 26px);height:126px;object-fit:cover;display:block;
+    transition:transform .12s, border-color .12s;}
+.t-link-btn:hover{transform:translateY(-1px);}
+.t-link-btn .link-icon{width:15px;height:15px;object-fit:contain;display:block;flex-shrink:0;}
+.t-link-btn .link-icon-emoji{font-size:13px;line-height:1;}
+.t-link-btn.youtube{background:rgba(255,0,0,0.12);border-color:rgba(255,0,0,0.35);color:#FF4B4B;}
+.t-link-btn.facebook{background:rgba(24,119,242,0.12);border-color:rgba(24,119,242,0.35);color:#4E9BFF;}
+.t-link-btn.generic{background:var(--panel-raised);}
+.t-link-btn.register{background:rgba(0,0,0,0.019);border-color:var(--violet-dim);color:var(--violet);}
+.t-link-btn.rules{background:var(--panel-raised);border-color:var(--line);color:var(--mid);}
+.reg-toggle{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:var(--hi);cursor:pointer;}
+.reg-toggle input{width:16px;height:16px;accent-color:var(--violet);cursor:pointer;}
+.field-hint{font-size:11.5px;color:var(--dim);margin:7px 0 0;line-height:1.5;}
+.t-cover{width:calc(100% + 26px);height:126px;object-fit:cover;display:block;
     margin:-14px -13px 5px;border-top-left-radius:var(--radius);border-top-right-radius:var(--radius);
-    background:var(--panel-raised);
-  }
-  /* Cover height steps down with the same two tiers as the hero above. */
-  @media (min-width:901px) and (max-height:950px){ .t-cover{height:104px;} }
-  @media (min-width:901px) and (max-height:820px){ .t-cover{height:86px;} }
-  .t-admin-actions{display:flex;gap:6px;position:absolute;top:12px;right:12px;z-index:2;}
-  .t-admin-actions button{
-    width:24px;height:24px;border-radius:7px;border:1px solid var(--line);background:var(--panel-raised);
-    color:var(--mid);cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;
-  }
-  .t-admin-actions button:hover{border-color:var(--violet-dim);color:var(--hi);}
-  .t-admin-actions button.del:hover{border-color:var(--signal);color:var(--signal);}
-
-  /* The rail is a flex row, so the empty state stretches to fill it rather
-     than using the old grid-column span. */
-  .t-empty{
-    flex:1 1 100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:var(--panel-raised);}
+@media (min-width:901px) and (max-height:950px){
+.t-cover{height:104px;}
+}
+@media (min-width:901px) and (max-height:820px){
+.t-cover{height:86px;}
+}
+.t-admin-actions{display:flex;gap:6px;position:absolute;top:12px;right:12px;z-index:2;}
+.t-empty{flex:1 1 100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
     text-align:center;padding:34px 20px;color:var(--mid);
-    border:1px dashed var(--line);border-radius:var(--radius);
-  }
-  .t-empty .icon{font-size:34px;margin-bottom:10px;animation:trophyFloat 3s ease-in-out infinite;}
-  @keyframes trophyFloat{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-8px) rotate(3deg);}}
-  @media (prefers-reduced-motion:reduce){ .t-empty .icon{animation:none;} }
-  .t-empty p{margin:0;font-size:13px;max-width:340px;}
-
-  /* ---------- modal ---------- */
-  .modal-overlay{
-    display:none;position:fixed;inset:0;background:rgba(5,3,12,0.72);backdrop-filter:blur(4px);
-    z-index:100;align-items:center;justify-content:center;padding:20px;
-  }
-  .modal-overlay.show{display:flex;}
-  .modal{
-    background:var(--panel);border:1px solid var(--line);border-radius:16px;
-    width:100%;max-width:420px;max-height:90vh;overflow-y:auto;padding:26px 24px;
-    animation:modalPop .2s ease;
-  }
-  @keyframes modalPop{from{opacity:0;transform:translateY(10px) scale(.98);}to{opacity:1;transform:translateY(0) scale(1);}}
-  .modal h3{font-family:var(--font-main);font-weight:700;font-size:17px;margin:0 0 18px;}
-  .modal .field{margin-bottom:14px;}
-  .modal .field label{display:block;font-size:12.5px;color:var(--mid);margin-bottom:6px;font-weight:600;}
-  .modal .field input,.modal .field select,.modal .field textarea{
-    width:100%;background:var(--void);border:1px solid var(--line);border-radius:9px;
-    padding:10px 12px;color:var(--hi);font-family:var(--font-main);font-size:14px;font-weight:600;outline:none;resize:vertical;
-  }
-  .modal .field input:focus,.modal .field select:focus,.modal .field textarea:focus{border-color:var(--violet);}
-  .modal .field-row{display:flex;gap:10px;}
-  .modal .field-row .field{flex:1;}
-  .icon-picks{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
-  .icon-picks button{
-    width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--void);
-    font-size:15px;cursor:pointer;
-  }
-  .icon-picks button:hover{border-color:var(--violet-dim);}
-  .cover-box{
-    display:flex;align-items:center;gap:12px;border:1.5px dashed var(--line);border-radius:10px;
-    padding:10px;cursor:pointer;background:var(--void);transition:border-color .15s;
-  }
-  .cover-box:hover{border-color:var(--violet-dim);}
-  .cover-box.has-file{border-style:solid;border-color:var(--violet);}
-  .cover-box .thumb{
-    width:56px;height:34px;border-radius:6px;background:var(--panel-raised);
-    display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;font-size:16px;
-  }
-  .cover-box .thumb img{width:100%;height:100%;object-fit:cover;display:block;}
-  .cover-box .txt{font-size:12.5px;color:var(--mid);font-weight:600;}
-  .cover-box .txt small{display:block;color:var(--dim);font-weight:500;margin-top:2px;}
-  .cover-clear{margin-top:6px;font-size:11.5px;color:var(--signal);cursor:pointer;text-decoration:underline;display:none;}
-  .cover-clear.show{display:inline-block;}
-  .modal-err{color:var(--signal);font-size:12.5px;margin:-6px 0 12px;display:none;}
-  .modal-err.show{display:block;}
-  .modal-err.warn{color:#F5A623;}
-  .modal-actions{display:flex;gap:10px;margin-top:6px;}
-  .modal-actions button{
-    flex:1;padding:11px;border-radius:10px;font-weight:700;font-size:13.5px;cursor:pointer;border:none;
-  }
-  .modal-actions .save{background:var(--violet);color:#fff;}
-  .modal-actions .save:hover{background:#7C4CED;}
-  .modal-actions .save:disabled{background:var(--panel-raised);color:var(--dim);cursor:not-allowed;}
-  .modal-actions .cancel{background:var(--panel-raised);color:var(--mid);border:1px solid var(--line);}
-  .modal-actions .cancel:hover{color:var(--hi);}
-
-  /* ---------- rules & regulations modal ---------- */
-  .rules-modal{max-width:520px;display:flex;flex-direction:column;max-height:85vh;padding:24px 24px 20px;}
-  .rules-modal h3{display:flex;align-items:center;gap:9px;margin:0 0 4px;}
-  .rules-modal .rules-scroll-hint{font-size:12px;color:var(--dim);margin:0 0 14px;}
-  .rules-body{
-    background:var(--void);border:1px solid var(--line);border-radius:12px;
+    border:1px dashed var(--line);border-radius:var(--radius);}
+.t-empty .icon{font-size:34px;margin-bottom:10px;animation:trophyFloat 3s ease-in-out infinite;}
+@keyframes trophyFloat{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-8px) rotate(3deg);}}
+@media (prefers-reduced-motion:reduce){
+.t-empty .icon{animation:none;}
+}
+.t-empty p{margin:0;font-size:13px;max-width:340px;}
+.icon-picks{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+.icon-picks button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--void);
+    font-size:15px;cursor:pointer;}
+.icon-picks button:hover{border-color:var(--violet-dim);}
+.cover-box{display:flex;align-items:center;gap:12px;border:1.5px dashed var(--line);border-radius:10px;
+    padding:10px;cursor:pointer;background:var(--void);transition:border-color .15s;}
+.cover-box:hover{border-color:var(--violet-dim);}
+.cover-box.has-file{border-style:solid;border-color:var(--violet);}
+.cover-box .thumb{width:56px;height:34px;border-radius:6px;background:var(--panel-raised);
+    display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;font-size:16px;}
+.cover-box .thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.cover-box .txt{font-size:12.5px;color:var(--mid);font-weight:600;}
+.cover-box .txt small{display:block;color:var(--dim);font-weight:500;margin-top:2px;}
+.cover-clear{margin-top:6px;font-size:11.5px;color:var(--signal);cursor:pointer;text-decoration:underline;display:none;}
+.cover-clear.show{display:inline-block;}
+.rules-modal{max-width:520px;display:flex;flex-direction:column;max-height:85vh;padding:24px 24px 20px;}
+.rules-modal h3{display:flex;align-items:center;gap:9px;margin:0 0 4px;}
+.rules-modal .rules-scroll-hint{font-size:12px;color:var(--dim);margin:0 0 14px;}
+.rules-body{background:var(--void);border:1px solid var(--line);border-radius:12px;
     padding:20px 20px;overflow-y:auto;flex:1;min-height:120px;max-height:52vh;
     font-size:13px;line-height:1.85;color:var(--mid);white-space:pre-line;
-    display:flex;align-items:center;
-  }
-  .rules-body::-webkit-scrollbar{width:8px;}
-  .rules-body::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px;}
-  .rules-slide{width:100%;opacity:0;transform:translateX(10px);transition:opacity .28s ease, transform .28s ease;}
-  .rules-slide.in{opacity:1;transform:translateX(0);}
-  .rules-pager{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px;}
-  .rules-nav{
-    width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--panel-raised);
+    display:flex;align-items:center;}
+.rules-body::-webkit-scrollbar{width:8px;}
+.rules-body::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px;}
+.rules-slide{width:100%;opacity:0;transform:translateX(10px);transition:opacity .28s ease, transform .28s ease;}
+.rules-slide.in{opacity:1;transform:translateX(0);}
+.rules-pager{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px;}
+.rules-nav{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--panel-raised);
     color:var(--mid);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;
-    flex-shrink:0;transition:border-color .12s, color .12s;
-  }
-  .rules-nav:hover{border-color:var(--violet-dim);color:var(--hi);}
-  .rules-nav:disabled{opacity:.35;cursor:default;}
-  .rules-dots{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;}
-  .rules-dot{
-    width:8px;height:8px;border-radius:50%;border:none;background:var(--line);cursor:pointer;padding:0;
-    transition:background .15s, transform .15s;
-  }
-  .rules-dot.active{background:var(--violet);transform:scale(1.3);}
-  .rules-dot.seen:not(.active){background:var(--violet-dim);}
-  .rules-page-label{text-align:center;font-size:11.5px;color:var(--dim);margin:8px 0 0;font-weight:600;}
-  .rules-modal .modal-actions{margin-top:16px;}
-
-  /* ---------- admin "Add Rule" list builder ---------- */
-  .rules-admin-list{list-style:none;padding:0;margin:0 0 10px;display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;}
-  .rules-admin-list li{
-    display:flex;align-items:center;gap:6px;background:var(--void);border:1px solid var(--line);
-    border-radius:9px;padding:8px 10px;font-size:12.5px;color:var(--hi);line-height:1.5;
-  }
-  .rules-admin-list li.editing{border-color:var(--violet);align-items:center;}
-  .rules-admin-list li .n{color:var(--violet);font-weight:700;flex-shrink:0;align-self:flex-start;margin-top:2px;}
-  .rules-admin-list li .txt{flex:1;white-space:pre-wrap;word-break:break-word;align-self:flex-start;}
-  .rules-admin-list li .rules-admin-edit-input{
-    flex:1;background:var(--void);border:1px solid var(--violet);border-radius:6px;
-    padding:5px 8px;font-size:12.5px;color:var(--hi);font-family:var(--font-main);font-weight:600;outline:none;
-  }
-  .rules-admin-list li button{
-    flex-shrink:0;width:20px;height:20px;border-radius:6px;border:none;background:transparent;
-    color:var(--dim);cursor:pointer;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;
-  }
-  .rules-admin-list li button:hover{color:var(--violet);}
-  .rules-admin-list li button.danger:hover{color:var(--signal);}
-  .rules-admin-list li button.ok{color:var(--violet);font-size:13px;}
-  .rules-admin-list li button.ok:hover{color:#7C4CED;}
-  .rules-admin-list li button:disabled{opacity:.3;cursor:default;}
-  .rules-admin-list li button:disabled:hover{color:var(--dim);}
-  .rules-admin-empty{font-size:12px;color:var(--dim);padding:8px 2px;}
-  .rules-admin-add{display:flex;gap:8px;}
-  .rules-admin-add input{flex:1;}
-  .rules-admin-add-btn{
-    flex-shrink:0;padding:0 14px;border-radius:9px;border:1px solid var(--violet-dim);background:rgba(139,92,246,0.14);
-    color:var(--violet);font-weight:700;font-size:12.5px;cursor:pointer;white-space:nowrap;
-  }
-  .rules-admin-add-btn:hover{background:rgba(139,92,246,0.24);}
-
-  footer{
-    display:flex;justify-content:space-between;padding:26px 48px;margin-top:20px;
-    border-top:1px solid var(--line);color:var(--dim);font-size:13px;
-  }
-  @media (max-width:640px){ footer{flex-direction:column;gap:8px;padding:22px 20px;} }
+    flex-shrink:0;transition:border-color .12s, color .12s;}
+.rules-nav:hover{border-color:var(--violet-dim);color:var(--hi);}
+.rules-nav:disabled{opacity:.35;cursor:default;}
+.rules-dots{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;}
+.rules-dot{width:8px;height:8px;border-radius:50%;border:none;background:var(--line);cursor:pointer;padding:0;
+    transition:background .15s, transform .15s;}
+.rules-dot.active{background:var(--violet);transform:scale(1.3);}
+.rules-dot.seen:not(.active){background:var(--violet-dim);}
+.rules-page-label{text-align:center;font-size:11.5px;color:var(--dim);margin:8px 0 0;font-weight:600;}
+.rules-modal .modal-actions{margin-top:16px;}
+.rules-admin-list{list-style:none;padding:0;margin:0 0 10px;display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;}
+.rules-admin-list li{display:flex;align-items:center;gap:6px;background:var(--void);border:1px solid var(--line);
+    border-radius:9px;padding:8px 10px;font-size:12.5px;color:var(--hi);line-height:1.5;}
+.rules-admin-list li.editing{border-color:var(--violet);align-items:center;}
+.rules-admin-list li .n{color:var(--violet);font-weight:700;flex-shrink:0;align-self:flex-start;margin-top:2px;}
+.rules-admin-list li .txt{flex:1;white-space:pre-wrap;word-break:break-word;align-self:flex-start;}
+.rules-admin-list li .rules-admin-edit-input{flex:1;background:var(--void);border:1px solid var(--violet);border-radius:6px;
+    padding:5px 8px;font-size:12.5px;color:var(--hi);font-family:var(--font-main);font-weight:600;outline:none;}
+.rules-admin-list li button{flex-shrink:0;width:20px;height:20px;border-radius:6px;border:none;background:transparent;
+    color:var(--dim);cursor:pointer;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;}
+.rules-admin-list li button:hover{color:var(--violet);}
+.rules-admin-list li button.danger:hover{color:var(--signal);}
+.rules-admin-list li button.ok{color:var(--violet);font-size:13px;}
+.rules-admin-list li button.ok:hover{color:var(--ink-hover);}
+.rules-admin-list li button:disabled{opacity:.3;cursor:default;}
+.rules-admin-list li button:disabled:hover{color:var(--dim);}
+.rules-admin-empty{font-size:12px;color:var(--dim);padding:8px 2px;}
+.rules-admin-add{display:flex;gap:8px;}
+.rules-admin-add input{flex:1;}
+.rules-admin-add-btn{flex-shrink:0;padding:0 14px;border-radius:9px;border:1px solid var(--violet-dim);background:rgba(0,0,0,0.019);
+    color:var(--violet);font-weight:700;font-size:12.5px;cursor:pointer;white-space:nowrap;}
+.rules-admin-add-btn:hover{background:rgba(0,0,0,0.032);}
+/* ---- redesign overrides ---- */
+.t-wrap{padding-bottom:clamp(64px,8vw,104px);}
+.create-bar{padding:0;margin:0 0 8px;max-width:none;justify-content:flex-end;}
+.create-bar:not(:has(.create-btn.show)){display:none;}
+.t-section{padding:12px 0 40px;}
+.t-section h2{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:0 0 18px;color:var(--ink);}
+[data-lang="mm"] .t-section h2{font-size:20px;letter-spacing:0;}
+.t-section h2 .dot{width:8px;height:8px;background:var(--blue);}
+.t-section.past h2 .dot{background:var(--faint);}
+.t-grid{gap:16px;}
+.t-card{border-radius:var(--r-lg);padding:20px;gap:10px;border-color:var(--line);transition:box-shadow .35s var(--ease),transform .35s var(--ease),border-color .25s;}
+.t-card:hover{border-color:transparent;box-shadow:var(--sh-2);transform:translateY(-3px);}
+.t-cover{width:calc(100% + 40px);margin:-20px -20px 10px;border-radius:var(--r-lg) var(--r-lg) 0 0;background:var(--porcelain);}
+.t-badge{height:24px;display:inline-flex;align-items:center;padding:0 10px;border-radius:999px;font-size:12px;font-weight:750;letter-spacing:0;background:var(--blue-wash);color:var(--blue);}
+.t-badge.past{background:var(--porcelain);color:var(--muted);}
+.t-icon{width:52px;height:52px;border-radius:16px;background:var(--porcelain);display:flex;align-items:center;justify-content:center;font-size:26px;margin-top:4px;}
+.t-title{font-size:18px;font-weight:750;letter-spacing:-.015em;line-height:1.3;color:var(--ink);}
+.t-meta{gap:7px;margin-top:4px;padding-top:12px;border-top:1px solid var(--line);}
+.t-meta div{font-size:13.5px;}
+.t-meta .k{color:var(--muted);}
+.t-meta .v{color:var(--ink);font-weight:700;}
+.t-desc{font-size:14px;color:var(--muted);line-height:1.55;}
+.t-links{margin-top:auto;padding-top:10px;}
+.t-link-btn{height:36px;padding:0 15px;font-size:13px;font-weight:700;}
+.t-link-btn.register{background:var(--ink);border-color:var(--ink);color:var(--on-ink);}
+.t-link-btn.generic{background:var(--porcelain);border-color:transparent;}
+.t-admin-actions{top:16px;right:16px;}
+.cover-box{background:var(--porcelain);border-color:var(--line-strong);border-radius:14px;}
+.icon-picks button{background:var(--porcelain);border-color:transparent;border-radius:10px;}
+.reg-toggle input{accent-color:var(--ink);}
 </style>
 </head>
 <body>
 
-<header>
-  <a class="brand" href="/" id="brand-link"><span class="mark"><img src="assets/zenith-logo.png" alt="Zenith Esports"></span>ZENITH ESPORTS</a>
-  <nav>
-    <a href="/" data-i18n="nav.home">Home</a>
-    <a href="/tournament" class="active" data-i18n="nav.tournament">Tournament</a>
-    <a href="/diamond-plan" data-i18n="nav.diamond">Diamond</a>
-    <a href="/news" data-i18n="nav.news">News</a>
-    <a href="/customer-service" data-i18n="nav.service">Customer Service</a>
-  </nav>
-  <div class="hdr-controls">
-    <button type="button" class="admin-toggle" id="admin-toggle">
-      <span id="admin-toggle-label" data-i18n="tournament.admin.locked">Admin</span>
-    </button>
-    <div class="lang-switch" role="group" aria-label="Language">
-      <div class="pill"></div>
-      <button type="button" data-lang="mm">MM</button>
-      <button type="button" data-lang="en">EN</button>
-      <button type="button" data-lang="th">TH</button>
+<a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
+<header class="site-header" id="site-header">
+  <div class="container hdr-inner">
+    <a class="brand" href="/" id="brand-link" aria-label="Zenith Esports">
+      <img class="logo-l" src="assets/img/zenith-mark-black.png" alt="" width="21" height="24"><img class="logo-d" src="assets/img/zenith-mark-white.png" alt="" width="21" height="24"><span>Zenith</span>
+    </a>
+    <nav class="main-nav" id="main-nav" aria-label="Main">
+      <a href="/" data-i18n="nav.home">Home</a>
+      <a href="/diamond-plan" data-i18n="nav.topup">Top up</a>
+      <a href="/order-status" data-i18n="tab.orders">Orders</a>
+      <a href="/tournament" data-i18n="nav.tournament">Tournaments</a>
+      <a href="/news" data-i18n="nav.news">News</a>
+      <a href="/customer-service" data-i18n="nav.service">Support</a>
+    </nav>
+    <div class="hdr-actions">
+      <button type="button" class="admin-toggle" id="admin-toggle"><span id="admin-toggle-label">Admin</span></button>
+      <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria="more.language">
+        <button type="button" data-lang="mm" aria-label="မြန်မာ">MM</button>
+        <button type="button" data-lang="en" aria-label="English">EN</button>
+        <button type="button" data-lang="th" aria-label="ไทย">TH</button>
+      </div>
+      <button type="button" class="icon-btn theme-btn" id="theme-btn" aria-label="Dark mode">
+        <svg class="zi ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="zi ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+      </button>
+      <a class="icon-btn hdr-track" href="/order-status" data-i18n-aria="nav.track" data-i18n-title="nav.track" aria-label="Track order" title="Track order"><span data-icon="receipt"></span></a>
     </div>
-    <button type="button" class="theme-toggle" aria-label="Toggle light / dark mode">
-      <span class="icon-wrap">
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><g class="ray"><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></g></svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.7 15.2A8.5 8.5 0 1 1 8.8 3.3a7 7 0 0 0 11.9 11.9Z"/></svg>
-      </span>
-    </button>
   </div>
-  <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu">☰</button>
 </header>
 
-<div class="hero reveal">
-  <p class="eyebrow" data-i18n="tournament.eyebrow">Compete & win</p>
-  <h1 data-i18n="tournament.title">Tournaments coming soon</h1>
-  <p data-i18n="tournament.desc">We're setting up the next Zenith Esports tournament. Check back soon, or head over to the Diamond store in the meantime.</p>
-</div>
+<main id="main">
+
+<section class="page-head">
+  <div class="container">
+    <h1 data-i18n="tournament.title">Tournaments</h1>
+    <p class="lead" data-i18n="tournament.desc">Register your team, follow the brackets and watch the matches.</p>
+  </div>
+</section>
+
+<div class="container t-wrap">
 
 <div class="create-bar">
   <button class="create-btn" id="create-btn" data-i18n="tournament.create.btn">+ Create Tournament</button>
@@ -424,10 +273,66 @@
   </div>
 </div>
 
-<footer>
-  <span data-i18n="footer.est">EST 2026</span>
-  <span data-i18n="footer.tagline">Beyond the peak — Zenith Esports</span>
+</div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="ft-grid">
+      <div class="ft-brand">
+        <a class="brand" href="/"><img class="logo-l" src="assets/img/zenith-mark-black.png" alt="" width="22" height="25"><img class="logo-d" src="assets/img/zenith-mark-white.png" alt="" width="22" height="25"><span>Zenith Esports</span></a>
+        <p data-i18n="footer.about">MLBB diamond top-ups and community tournaments, run by Zenith Esports since 2026.</p>
+        <div class="ft-contact">
+          <a data-contact="telegram" href="#" target="_blank" rel="noopener"><img src="assets/telegram-icon.png" alt="" width="26" height="26">Telegram</a>
+          <a data-contact="viber" href="#"><img src="assets/viber-icon.png" alt="" width="26" height="26">Viber</a>
+        </div>
+      </div>
+      <div class="ft-col">
+        <h4 data-i18n="footer.store">Store</h4>
+        <ul>
+          <li><a href="/diamond-plan" data-i18n="footer.topup">Top up diamonds</a></li>
+          <li><a href="/diamond-plan?tab=double" data-i18n="footer.promotions">Promotions</a></li>
+          <li><a href="/#how" data-i18n="footer.how">How it works</a></li>
+          <li><a href="/order-status" data-i18n="footer.track">Track an order</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4 data-i18n="footer.company">Zenith</h4>
+        <ul>
+          <li><a href="/#about" data-i18n="footer.aboutus">About us</a></li>
+          <li><a href="/tournament" data-i18n="footer.tournaments">Tournaments</a></li>
+          <li><a href="/news" data-i18n="footer.news">News</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4 data-i18n="footer.help">Help</h4>
+        <ul>
+          <li><a href="/customer-service#faq" data-i18n="footer.faq">FAQ</a></li>
+          <li><a href="/customer-service" data-i18n="footer.support">Customer support</a></li>
+          <li><a href="/customer-service#contact" data-i18n="footer.contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4 data-i18n="footer.legal">Legal</h4>
+        <ul>
+          <li><a href="/terms" data-i18n="footer.terms">Terms &amp; Conditions</a></li>
+          <li><a href="/privacy" data-i18n="footer.privacy">Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ft-bottom">
+      <span>© 2026 Zenith Esports</span>
+      <p data-i18n="footer.disclaimer">Mobile Legends: Bang Bang is a trademark of Moonton. Zenith Esports is not affiliated with or endorsed by Moonton.</p>
+    </div>
+  </div>
 </footer>
+<nav class="tabbar" id="tabbar" aria-label="App" data-i18n-aria="tab.aria">
+  <a href="/" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M3.5 10.6 12 3.5l8.5 7.1V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></svg><span data-i18n="tab.home">Home</span></a>
+  <a href="/diamond-plan" data-tab="topup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M6 4h12l3 5-9 11L3 9z"/><path class="k" d="M3 9h18"/></svg><span data-i18n="tab.topup">Top up</span></a>
+  <a href="/order-status" data-tab="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path class="k" d="M9 8h6M9 12h6"/></svg><span data-i18n="tab.orders">Orders</span></a>
+  <a href="/tournament" data-tab="events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 21h6"/></svg><span data-i18n="tab.events">Events</span></a>
+  <a href="/more" data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="currentColor" stroke="none"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></g></svg><span data-i18n="tab.more">More</span></a>
+</nav>
 
 <!-- ---------- admin passcode modal ---------- -->
 <div class="modal-overlay" id="admin-modal">
@@ -565,7 +470,11 @@
   </div>
 </div>
 
-<script src="js/app-shared.js"></script>
+<script src="js/zenith-config.js"></script>
+<script src="js/zenith-i18n.js"></script>
+<script src="js/zenith-i18n-site.js"></script>
+<script src="js/zenith-i18n-app.js"></script>
+<script src="js/zenith-core.js"></script>
 <script>
 function t(key, fallback){
   const v = window.ZenithI18n && window.ZenithI18n.t(key);
@@ -608,8 +517,8 @@ function renderCard(item){
   const iconHtml = item.coverImage ? '' : `<div class="t-icon">${item.icon || '🏆'}</div>`;
   const adminHtml = isAdmin ? `
     <div class="t-admin-actions">
-      <button class="edit" title="${t('tournament.card.edit','Edit')}" onclick="event.stopPropagation();openEdit('${item.id}')">✏️</button>
-      <button class="del" title="${t('tournament.card.delete','Delete')}" onclick="event.stopPropagation();deleteItem('${item.id}')">🗑</button>
+      <button class="edit" title="${t('tournament.card.edit','Edit')}" onclick="event.stopPropagation();openEdit('${item.id}')">${Zenith.icons.edit}</button>
+      <button class="del" title="${t('tournament.card.delete','Delete')}" onclick="event.stopPropagation();deleteItem('${item.id}')">${Zenith.icons.trash}</button>
     </div>` : '';
 
   const watchHtml = item.watchLink ? (() => {
@@ -622,10 +531,10 @@ function renderCard(item){
   // Regulations popup (see openRulesModal below).
   const canRegister = item.status !== 'past' && item.registrationOpen !== false;
   const registerHtml = canRegister
-    ? `<a class="t-link-btn register" href="/register?id=${encodeURIComponent(item.id)}" onclick="event.stopPropagation();event.preventDefault();openRulesModal('${item.id}','register')">📝 ${escapeHtml(t('tournament.card.register','Register'))}</a>`
+    ? `<a class="t-link-btn register" href="/register?id=${encodeURIComponent(item.id)}" onclick="event.stopPropagation();event.preventDefault();openRulesModal('${item.id}','register')">${escapeHtml(t('tournament.card.register','Register'))}</a>`
     : '';
   const rulesHtml = canRegister
-    ? `<a class="t-link-btn rules" href="javascript:void(0)" onclick="event.stopPropagation();openRulesModal('${item.id}','view')">📜 ${escapeHtml(t('tournament.card.rules','Rules and Regulations'))}</a>`
+    ? `<a class="t-link-btn rules" href="javascript:void(0)" onclick="event.stopPropagation();openRulesModal('${item.id}','view')">${Zenith.icons.doc} ${escapeHtml(t('tournament.card.rules','Rules and Regulations'))}</a>`
     : '';
   const linksHtml = (watchHtml || registerHtml || rulesHtml) ? `<div class="t-links">${watchHtml}${registerHtml}${rulesHtml}</div>` : '';
 
@@ -656,7 +565,7 @@ function detectLinkPlatform(url){
   const u = String(url).toLowerCase();
   if (/youtube\.com|youtu\.be/.test(u)) return { cls: 'youtube', icon: `<img class="link-icon" src="${YT_ICON}" alt="">`, label: t('tournament.card.watch.youtube','Watch on YouTube') };
   if (/facebook\.com|fb\.watch|fb\.com/.test(u)) return { cls: 'facebook', icon: '<span class="link-icon-emoji">📘</span>', label: t('tournament.card.watch.facebook','Watch on Facebook') };
-  return { cls: 'generic', icon: '<span class="link-icon-emoji">🔗</span>', label: t('tournament.card.watch.generic','Watch') };
+  return { cls: 'generic', icon: Zenith.icons.external, label: t('tournament.card.watch.generic','Watch') };
 }
 
 function escapeHtml(s){
@@ -753,9 +662,6 @@ brandLink.addEventListener('click', (e) => {
   }, 450);
 });
 
-document.getElementById('mobile-menu-btn').addEventListener('click', () => {
-  document.querySelector('nav').classList.toggle('mobile-open');
-});
 const adminToggleLabel = document.getElementById('admin-toggle-label');
 const adminModal = document.getElementById('admin-modal');
 const adminInput = document.getElementById('admin-passcode-input');
