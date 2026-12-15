@@ -2,777 +2,290 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Zenith Esports — Home</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+Myanmar:wght@500;600;700&family=Noto+Sans+Thai:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/theme.css">
-<style>
-  :root{
-    --void:#080B1C;
-    --void-rgb:8,11,28;
-    --panel:#101833;
-    --panel-raised:#18213E;
-    --line:#26305A;
-    --violet:#8B5CF6;
-    --violet-dim:#4C3592;
-    --cyan:#4FE0E8;
-    --signal:#FF3E9A;
-    --hi:#EEF1FF;
-    --mid:#A9B3DA;
-    --dim:#6E779F;
-    --radius:14px;
-  }
-  *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;}
-  /* Sticky-footer layout: header and footer keep their natural height,
-     .hero (flex:1 below) stretches to fill whatever space is left between
-     them. On tall content this is a no-op; on the now much more compact
-     phone hero it's what stops the page from being shorter than the
-     screen and leaving a dead gap of background color between the footer
-     and the bottom of the viewport — the hero's own content stays
-     vertically centered inside whatever space it's given instead. */
-  body{
-    display:flex;flex-direction:column;
-    min-height:100vh;min-height:100dvh;
-    background:var(--void);
-    color:var(--hi);
-    font-family:var(--font-main);
-    font-weight:500;
-    min-height:100vh;
-    overflow-x:hidden;
-  }
-  [data-theme="light"] body{
-    background:var(--void);
-  }
-  ::selection{background:var(--violet);color:#fff;}
-  a{color:inherit;text-decoration:none;}
-
-  /* ---------- header ---------- */
-  header{
-    display:flex;align-items:center;justify-content:space-between;
-    padding:20px 48px;
-    border-bottom:1px solid var(--line);
-    position:sticky;top:0;z-index:30;
-    background:rgba(var(--void-rgb),0.85);
-    backdrop-filter:blur(10px);
-  }
-  .brand{display:flex;align-items:center;gap:10px;font-family:var(--font-main);font-weight:700;font-size:17px;letter-spacing:0.3px;}
-  .brand .mark{
-    width:32px;height:32px;border-radius:8px;
-    display:flex;align-items:center;justify-content:center;
-    overflow:hidden;background:#fff;
-  }
-  .brand .mark img{width:100%;height:100%;object-fit:contain;display:block;}
-  nav{display:flex;gap:34px;font-weight:600;font-size:15px;color:var(--mid);}
-  nav a.active{color:var(--hi);position:relative;}
-  nav a.active::after{content:"";position:absolute;left:0;right:0;bottom:-22px;height:2px;background:var(--violet);}
-  nav a:hover{color:var(--hi);}
-  .mobile-menu-btn{
-    display:none;background:none;border:1px solid var(--line);border-radius:8px;
-    color:var(--hi);font-size:18px;cursor:pointer;padding:6px 10px;line-height:1;
-  }
-  @media (max-width:900px){
-    header{padding:14px 20px;position:relative;}
-    nav{
-      display:none;position:absolute;top:100%;left:0;right:0;z-index:29;
-      flex-direction:column;gap:0;background:var(--panel);border-bottom:1px solid var(--line);
-      padding:8px 20px 14px;box-shadow:0 12px 24px rgba(0,0,0,0.35);
-    }
-    nav.mobile-open{display:flex;}
-    nav a{padding:13px 0;border-bottom:1px solid var(--line);}
-    nav a:last-child{border-bottom:none;}
-    nav a.active::after{display:none;}
-    .mobile-menu-btn{display:inline-flex;align-items:center;justify-content:center;}
-  }
-
-  /* ---------- hero ---------- */
-  header{flex-shrink:0;}
-  footer{flex-shrink:0;}
-  .hero{
-    position:relative;
-    flex:1 0 auto;
-    display:flex;align-items:center;
-  }
-  @media (max-width:980px){
-    .hero{flex-direction:column;justify-content:flex-start;}
-  }
-
-  /* Single column wrapper that owns the page gutter. The hero copy and ad
-     sit side by side in .hero-row at the top; the stats grid and trust
-     strip are siblings BELOW that row, so they span the full page width
-     rather than being trapped in the narrow left text column. */
-  .hero-inner{
-    position:relative;z-index:2;width:100%;
-    display:flex;flex-direction:column;
-    padding:48px 48px 52px;
-  }
-  @media (max-width:980px){ .hero-inner{padding:20px 20px 28px;} }
-
-  /* Top row only: hero copy beside the ad widget. */
-  .hero-row{
-    width:100%;display:flex;align-items:center;gap:40px;
-    margin-bottom:34px;
-  }
-  @media (max-width:980px){ .hero-row{flex-direction:column;align-items:stretch;gap:0;margin-bottom:22px;} }
-
-  .hero-text{flex:1;min-width:0;max-width:640px;padding:0;}
-  @media (max-width:980px){ .hero-text{max-width:none;} }
-  .eyebrow{
-    font-family:var(--font-main);font-weight:600;font-size:12px;letter-spacing:2px;
-    color:var(--cyan);text-transform:uppercase;margin:0 0 16px;
-  }
-  /* Two-tone heading: opens white and resolves into the brand violet on the
-     later lines. Done as a background gradient clipped to the glyphs rather
-     than a <span>, because the i18n engine rewrites this element's
-     textContent on every language switch and would delete any inner markup. */
-  h1{
-    font-family:var(--font-main);font-weight:800;font-size:44px;line-height:1.25;
-    margin:0 0 18px;letter-spacing:0.3px;color:var(--hi);
-    background:linear-gradient(118deg,var(--hi) 0%,var(--hi) 42%,#A78BFA 68%,var(--violet) 100%);
-    -webkit-background-clip:text;background-clip:text;
-    -webkit-text-fill-color:transparent;
-  }
-  /* Light theme keeps solid ink — the violet-on-white end of the gradient
-     washes out badly against a pale background. */
-  [data-theme="light"] h1{
-    background:none;-webkit-text-fill-color:currentColor;color:var(--hi);
-  }
-  .hero-text p{color:var(--mid);font-size:16.5px;max-width:480px;line-height:1.6;margin:0 0 28px;}
-
-  /* Animatable conic-gradient angle for the buttons' spinning rim light —
-     declaring it with @property is what lets the angle itself be animated;
-     browsers without @property support just show a static gradient. */
-  @property --rim{ syntax:'<angle>'; initial-value:0deg; inherits:false; }
-
-  .hero-btns{display:flex;gap:14px;margin-bottom:44px;flex-wrap:wrap;}
-  .hero-btn{
-    position:relative;isolation:isolate;
-    display:flex;align-items:center;justify-content:center;gap:10px;
-    font-family:var(--font-main);font-weight:700;font-size:14px;letter-spacing:1px;
-    text-transform:uppercase;padding:14px 26px;border-radius:12px;cursor:pointer;
-    transition:transform .15s, box-shadow .15s;
-  }
-  /* Theme-colored light travelling continuously around the button border —
-     violet/cyan/signal, the same palette used for the package-card rim
-     light on the Diamond page. Painted as a ring (mask cuts out the
-     middle) rather than a plain border so it can fade in and out smoothly. */
-  .hero-btn::before{
-    content:"";position:absolute;inset:-2px;border-radius:14px;padding:2px;
-    background:conic-gradient(from var(--rim),
-      transparent 0deg, var(--cyan) 70deg, var(--violet) 160deg, var(--signal) 250deg, transparent 340deg);
-    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite:xor;
-            mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-            mask-composite:exclude;
-    animation:heroBtnRimSpin 4.5s linear infinite;
-    opacity:0.85;pointer-events:none;z-index:-1;
-  }
-  @keyframes heroBtnRimSpin{to{--rim:360deg;}}
-  @media (prefers-reduced-motion:reduce){ .hero-btn::before{animation:none;} }
-  /* Phones: scaled down from the desktop sizes, but deliberately NOT
-     squeezed to force the whole hero into one screen — that earlier
-     zero-scroll pass made everything cramped and small. These keep the
-     desktop layout's proportions and breathing room; the page is simply
-     allowed to scroll, which is the normal, expected phone behaviour. */
-  @media (max-width:640px){
-    .mobile-ad-card .ad-headline{font-size:14px;}
-    .mobile-ad-card .ad-subtext{font-size:11px;}
-    .mobile-ad-card .ad-cta{font-size:10.5px;padding:6px 12px;margin-top:3px;}
-    .mobile-ad-card .ad-badge{font-size:9px;padding:3px 8px;}
-    .eyebrow{font-size:11px;letter-spacing:1.4px;margin:0 0 13px;}
-    h1{font-size:27px;line-height:1.28;margin:0 0 13px;letter-spacing:0.2px;}
-    .hero-text p{font-size:14.5px;line-height:1.55;max-width:none;margin:0 0 22px;}
-    /* Stretch to a 2-up grid instead of left-aligned pills, so both
-       buttons' outer edges line up with the Diamond stat boxes' and the ad
-       card's edges below them — same max-width, same gap. */
-    .hero-btns{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin-bottom:20px;max-width:560px;}
-    .hero-btn{padding:15px 12px;font-size:13px;letter-spacing:0.8px;justify-content:center;}
-  }
-  /* Trailing arrow added via ::after rather than markup: the i18n engine
-     overwrites each button's textContent on every language switch, which
-     would wipe out any child element placed inside the <a>. */
-  .hero-btn::after{
-    content:"→";font-size:1.05em;line-height:1;margin-left:9px;
-    transition:transform .18s ease;
-  }
-  .hero-btn:hover::after{transform:translateX(4px);}
-  .hero-btn:hover{transform:translateY(-2px);}
-  /* Two stacked background layers: a moving highlight over the fixed violet
-     fill. Done with background-position rather than a pseudo-element because
-     ::before already carries the spinning rim light and ::after the arrow. */
-  .hero-btn.primary{
-    background:
-      linear-gradient(115deg, transparent 42%, rgba(255,255,255,0.38) 50%, transparent 58%),
-      linear-gradient(135deg, var(--violet), #6D3FE0);
-    background-size:260% 100%, 100% 100%;
-    background-repeat:no-repeat;
-    color:#fff;box-shadow:0 8px 26px rgba(139,92,246,0.4);
-    animation:btnSheen 4s ease-in-out infinite;
-  }
-  /* Long pause at each end so it reads as an occasional glint, not a strobe. */
-  @keyframes btnSheen{
-    0%,100%{background-position:170% 0, 0 0;}
-    50%,60%{background-position:-70% 0, 0 0;}
-  }
-  .hero-btn.primary:hover{box-shadow:0 10px 32px rgba(139,92,246,0.55);}
-  @media (prefers-reduced-motion:reduce){ .hero-btn.primary{animation:none;} }
-  .hero-btn.secondary{
-    background:var(--panel);border:1px solid var(--line);color:var(--hi);
-  }
-  .hero-btn.secondary:hover{border-color:var(--cyan);box-shadow:0 0 18px rgba(79,224,232,0.2);}
-
-  /* Sits under the buttons inside the hero copy column (not full page
-     width) — the trust strip below is the element that spans edge to edge. */
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%;margin:0;}
-  @media (max-width:640px){ .stats{grid-template-columns:repeat(2,1fr);} }
-  /* Plain card — no accent bar. The number itself is the focal point; an
-     extra colored flourish on top read as visual noise next to the trust
-     cards below, which have no such bar. */
-  .stat{
-    position:relative;isolation:isolate;overflow:hidden;
-    display:flex;flex-direction:column;gap:2px;
-    background:var(--panel-raised);border:1px solid rgba(180,164,220,0.22);border-radius:10px;
-    padding:10px 12px 9px;
-    box-shadow:0 1px 0 rgba(255,255,255,0.04) inset, 0 6px 16px rgba(0,0,0,0.22);
-    transition:border-color .2s, transform .15s;
-  }
-  .stat:hover{border-color:var(--violet-dim);transform:translateY(-1px);}
-  .stat .num{font-family:var(--font-main);font-weight:800;font-size:17px;letter-spacing:0.2px;color:var(--hi);}
-  .stat .lbl{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:0.7px;font-weight:600;}
-  @media (max-width:640px){
-    .stats{gap:8px;}
-    .stat{padding:9px 10px 8px;gap:2px;}
-    .stat .num{font-size:16px;}
-    .stat .lbl{font-size:8.5px;letter-spacing:0.6px;}
-  }
-  .stat-edit{
-    display:none;position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:6px;
-    background:var(--panel-raised);border:1px solid var(--line);color:var(--mid);
-    align-items:center;justify-content:center;cursor:pointer;font-size:10px;
-  }
-  .stat-edit.show{display:flex;}
-  .stat-edit:hover{background:var(--violet);color:#fff;border-color:transparent;}
-
-  /* Trust-badge strip under the stats — gives the page real, purposeful
-     content to fill the space below the fold on phones instead of leaving
-     empty background, and doubles as reassurance copy on any screen size. */
-  /* One full-width panel split into three equal columns by hairline
-     dividers, rather than three separate floating cards — reads as a single
-     deliberate "why us" strip closing out the hero. */
-  .highlights{
-    display:flex;width:100%;
-    background:var(--panel-raised);border:1px solid rgba(180,164,220,0.22);border-radius:14px;
-    box-shadow:0 1px 0 rgba(255,255,255,0.04) inset, 0 6px 16px rgba(0,0,0,0.22);
-    overflow:hidden;
-  }
-  .highlight{
-    flex:1;min-width:0;
-    display:flex;align-items:center;gap:14px;
-    padding:20px 22px;
-  }
-  .highlight + .highlight{border-left:1px solid rgba(180,164,220,0.16);}
-  /* Inline SVGs instead of emoji — emoji render in each OS's own full-color
-     glyph set (orange bolt, gold padlock, etc.), which looks inconsistent
-     and off-brand device to device. currentColor lets one theme color drive
-     all three icons everywhere. */
-  .hl-icon{
-    flex-shrink:0;width:38px;height:38px;border-radius:10px;color:var(--violet);
-    display:flex;align-items:center;justify-content:center;
-    background:var(--panel);border:1px solid rgba(180,164,220,0.22);
-  }
-  .hl-icon svg{width:18px;height:18px;}
-  .hl-text{display:flex;flex-direction:column;gap:3px;min-width:0;}
-  .hl-title{font-size:14px;font-weight:700;color:var(--hi);}
-  .hl-desc{font-size:12px;color:var(--dim);line-height:1.45;}
-  /* Below the 3-across breakpoint the columns stack, so the divider has to
-     move from the left edge to the top edge to keep separating them. */
-  @media (max-width:860px){
-    .highlights{flex-direction:column;}
-    .highlight + .highlight{border-left:none;border-top:1px solid rgba(180,164,220,0.16);}
-  }
-  @media (max-width:640px){
-    .highlight{padding:14px 15px;gap:13px;}
-    .hl-icon{width:36px;height:36px;border-radius:10px;}
-    .hl-icon svg{width:17px;height:17px;}
-    .hl-title{font-size:13px;}
-    .hl-desc{font-size:11.5px;}
-  }
-
-  /* ---------- social rail ---------- */
-  .socials{
-    display:flex;flex-direction:column;align-items:center;gap:14px;
-    margin:24px 0 0;
-  }
-  /* Centered caption with a rule running out to each side. */
-  .socials-label{
-    display:flex;align-items:center;gap:14px;width:100%;
-    font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;
-    color:var(--dim);white-space:nowrap;
-  }
-  .socials-label::before,.socials-label::after{
-    content:"";flex:1;height:1px;
-    background:linear-gradient(90deg,transparent,var(--line),transparent);
-  }
-  .socials-row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;}
-  .social{
-    position:relative;width:48px;height:48px;border-radius:14px;
-    display:flex;align-items:center;justify-content:center;
-    background:var(--panel-raised);border:1px solid rgba(180,164,220,0.22);
-    color:var(--mid);
-    transition:transform .22s cubic-bezier(.34,1.56,.64,1), color .22s, border-color .22s, box-shadow .22s;
-  }
-  .social svg{width:21px;height:21px;position:relative;z-index:1;}
-  /* Soft brand-coloured halo that only fades in on hover, so the row stays
-     calm at rest instead of four competing colours all the time. */
-  .social::before{
-    content:"";position:absolute;inset:-1px;border-radius:inherit;
-    background:var(--brand,var(--violet));opacity:0;transition:opacity .22s;
-  }
-  .social:hover{
-    transform:translateY(-5px);color:#fff;border-color:transparent;
-    box-shadow:0 10px 22px -6px var(--brand,var(--violet));
-  }
-  .social:hover::before{opacity:1;}
-  .social.tiktok{--brand:#25F4EE;}
-  .social.facebook{--brand:#1877F2;}
-  .social.youtube{--brand:#FF0033;}
-  .social.telegram{--brand:#29A9EB;}
-  /* TikTok's cyan needs dark glyphs to stay legible. */
-  .social.tiktok:hover{color:#08121C;}
-  /* Gentle staggered idle float — a slow, low-amplitude drift so the row
-     feels alive without pulling attention from the buttons above.
-     Deliberately applied to the inner glyph, NOT to .social itself: a
-     running animation's transform beats a normal declaration, so floating
-     the anchor would permanently override the hover lift below. */
-  @keyframes socialFloat{
-    0%,100%{transform:translateY(0);}
-    50%{transform:translateY(-4px);}
-  }
-  .social svg{animation:socialFloat 3.6s ease-in-out infinite;}
-  .social:nth-child(2) svg{animation-delay:.45s;}
-  .social:nth-child(3) svg{animation-delay:.9s;}
-  .social:nth-child(4) svg{animation-delay:1.35s;}
-  .social:hover svg{animation-play-state:paused;}
-  @media (prefers-reduced-motion:reduce){
-    .social svg{animation:none;}
-    .social:hover{transform:none;}
-    .hero-btn:hover::after{transform:none;}
-  }
-  /* No link set for this network yet — visibly inert rather than looking
-     clickable and going nowhere. Driven by data-empty (set in
-     renderSocials) so it tracks the saved value, not the href text. */
-  .social[data-empty]{opacity:0.45;cursor:default;}
-  .social[data-empty]:hover{transform:none;box-shadow:none;color:var(--mid);border-color:rgba(180,164,220,0.22);}
-  .social[data-empty]:hover::before{opacity:0;}
-  /* Admin-only pencil that opens the link editor; hidden for visitors. */
-  .socials-edit{
-    display:none;width:34px;height:34px;align-self:center;border-radius:10px;
-    background:var(--panel-raised);border:1px dashed rgba(180,164,220,0.4);
-    color:var(--mid);cursor:pointer;font-size:12px;
-    align-items:center;justify-content:center;
-  }
-  .socials-edit.show{display:flex;}
-  .socials-edit:hover{border-style:solid;border-color:var(--violet);color:var(--hi);}
-  .modal-hint{font-size:12px;color:var(--dim);margin:-4px 0 14px;line-height:1.5;}
-  @media (max-width:640px){
-    .socials{margin-top:20px;gap:12px;}
-    .social{width:44px;height:44px;border-radius:12px;}
-    .social svg{width:19px;height:19px;}
-  }
-
-  /* ---------- admin toggle pill in header ---------- */
-  .admin-toggle{
-    display:none;align-items:center;gap:6px;
-    background:var(--panel);border:1px solid var(--line);border-radius:999px;
-    padding:8px 14px;font-size:12px;font-weight:700;letter-spacing:0.3px;cursor:pointer;color:var(--dim);
-    font-family:var(--font-main);
-  }
-  .admin-toggle:hover{border-color:var(--violet-dim);color:var(--hi);}
-  .admin-toggle.on{display:flex;background:linear-gradient(135deg,var(--violet),#6D3FE0);border-color:transparent;color:#fff;}
-  /* .ads-manage-btn sizing/visibility comes from css/theme.css (the shared
-     .hdr-controls rules that keep every header control the same height) —
-     not redeclared here so there's only one place that governs it. */
-
-  /* ============================================================
-     Ads — shared card look
-     ============================================================ */
-  .ad-card{
-    position:relative;border-radius:16px;overflow:hidden;background:var(--panel-raised);
-    border:1px solid var(--line);
-  }
-  .ad-card-link{display:block;position:relative;color:inherit;}
-  .ad-card-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;}
-  .ad-card-overlay{
-    position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:6px;
-    padding:16px;min-height:100%;
-    background:linear-gradient(180deg, rgba(10,7,19,0.05) 0%, rgba(10,7,19,0.55) 55%, rgba(10,7,19,0.86) 100%);
-  }
-  /* No headline/CTA text on this creative, so the darkening gradient has
-     nothing to make readable and only washes out the artwork (which
-     usually carries its own lettering). The element itself stays — on the
-     mobile and interstitial placements the image is absolutely positioned,
-     so this overlay's min-height is what gives the card its height. */
-  .ad-card-overlay.bare{background:none;}
-  .ad-card.lg .ad-card-overlay{min-height:220px;justify-content:flex-end;}
-  .ad-card.sm .ad-card-overlay{min-height:96px;justify-content:flex-end;padding:12px 14px;}
-  .ad-badge{
-    align-self:flex-start;background:rgba(139,92,246,0.85);color:#fff;font-size:9.5px;font-weight:800;
-    letter-spacing:0.5px;text-transform:uppercase;padding:3px 9px;border-radius:999px;
-  }
-  .ad-headline{font-family:var(--font-main);font-weight:800;font-size:16px;line-height:1.3;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,0.4);}
-  .ad-card.sm .ad-headline{font-size:13px;}
-  .ad-subtext{font-size:11.5px;color:rgba(255,255,255,0.82);}
-  .ad-cta{
-    margin-top:4px;display:inline-flex;align-items:center;gap:5px;background:var(--violet);color:#fff;
-    font-size:11px;font-weight:800;letter-spacing:0.3px;padding:7px 13px;border-radius:9px;
-  }
-  /* Flush against the card's top-right corner (no floating gap) — the
-     card's own overflow:hidden clips it into a clean ribbon that follows
-     the corner radius instead of sitting as a separate pill. */
-  .ad-sponsored-tag{
-    position:absolute;top:0;right:0;z-index:2;font-size:8.5px;font-weight:800;letter-spacing:0.6px;
-    text-transform:uppercase;color:rgba(255,255,255,0.85);background:rgba(6,4,14,0.55);
-    backdrop-filter:blur(3px);
-    padding:5px 11px 4px;border-radius:0 0 0 10px;pointer-events:none;
-  }
-  .ad-stack{display:flex;flex-direction:column;gap:10px;}
-
-  /* enter transitions — the incoming frame animates in; kept simple (no
-     double-buffered exit animation) so rotation can't ever get two frames
-     stuck mid-crossfade on top of each other. */
-  @keyframes adEnterFade{from{opacity:0;}to{opacity:1;}}
-  @keyframes adEnterSlide{from{opacity:0;transform:translateX(26px);}to{opacity:1;transform:translateX(0);}}
-  @keyframes adEnterZoom{from{opacity:0;transform:scale(.88);}to{opacity:1;transform:scale(1);}}
-  @keyframes adEnterFlip{from{opacity:0;transform:rotateX(-16deg) translateY(-8px);}to{opacity:1;transform:rotateX(0) translateY(0);}}
-  .ad-anim-fade{animation:adEnterFade .5s ease both;}
-  .ad-anim-slide{animation:adEnterSlide .5s cubic-bezier(.16,1,.3,1) both;}
-  .ad-anim-zoom{animation:adEnterZoom .45s cubic-bezier(.34,1.56,.64,1) both;}
-  .ad-anim-flip{animation:adEnterFlip .5s ease both;perspective:700px;}
-  @media (prefers-reduced-motion:reduce){
-    .ad-anim-fade,.ad-anim-slide,.ad-anim-zoom,.ad-anim-flip{animation:none;}
-  }
-
-  /* ---------- desktop widget: ~1/3-width, auto-height carousel ---------- */
-  /* Sits in the top hero row opposite the copy. Not sticky any more: the
-     row is only as tall as the heading block now (the stats and trust strip
-     moved out below it), so there is nothing left to scroll against. */
-  .hero-ad{
-    display:none;flex:0 0 46%;min-width:300px;max-width:600px;
-    margin-left:auto;align-self:center;
-    z-index:2;border-radius:18px;overflow:hidden;
-  }
-  @media (min-width:981px){ .hero-ad.has-ads{display:block;} }
-  .ad-glow{
-    position:absolute;inset:-25%;z-index:-1;pointer-events:none;border-radius:50%;
-    background:conic-gradient(from 0deg, rgba(139,92,246,0.55), rgba(79,224,232,0.4), rgba(255,62,154,0.35), rgba(139,92,246,0.55));
-    filter:blur(42px);opacity:0.5;animation:adGlowSpin 11s linear infinite;
-  }
-  @keyframes adGlowSpin{to{transform:rotate(360deg);}}
-  @media (prefers-reduced-motion:reduce){ .ad-glow{animation:none;} }
-  #ad-slot-desktop{position:relative;}
-  /* Earlier this forced the image to a fixed height matched to hero-text
-     via object-fit:cover — but banner-style creatives (usually wide/landscape)
-     were getting badly cropped/stretched by that. Instead, let the image lay
-     out in normal flow at its own natural aspect ratio (auto-sizing the whole
-     card to whatever size the admin uploaded), and float the text overlay on
-     top of it, pinned to the bottom, rather than the overlay driving the
-     card's height like the smaller mobile/interstitial placements still do.
-     syncAdHeight() below only clamps this with a max-height so an unusually
-     tall upload can't make the sidebar taller than the heading column. */
-  .hero-ad .ad-card{height:auto;}
-  .hero-ad .ad-card-link{height:auto;display:block;}
-  .hero-ad .ad-card-img{position:static;width:100%;height:auto;display:block;}
-  .hero-ad .ad-card.lg .ad-card-overlay{
-    position:absolute;left:0;right:0;bottom:0;top:auto;min-height:0;
-  }
-
-  .ad-nav{
-    position:absolute;top:50%;transform:translateY(-50%);z-index:3;
-    width:36px;height:36px;border-radius:50%;
-    background:rgba(10,7,19,0.5);border:1px solid rgba(255,255,255,0.18);color:#fff;
-    display:none;align-items:center;justify-content:center;font-size:20px;line-height:1;
-    cursor:pointer;backdrop-filter:blur(4px);transition:background .15s,transform .15s;
-  }
-  .hero-ad.multi .ad-nav{display:flex;}
-  .ad-nav:hover{background:rgba(10,7,19,0.8);}
-  .ad-nav:active{transform:translateY(-50%) scale(.92);}
-  .ad-nav.prev{left:12px;}
-  .ad-nav.next{right:12px;}
-  .ad-dots{
-    position:absolute;left:0;right:0;bottom:16px;z-index:3;
-    display:none;justify-content:center;gap:6px;
-  }
-  .hero-ad.multi .ad-dots{display:flex;}
-  .ad-dots button{
-    width:7px;height:7px;padding:0;border:none;border-radius:50%;
-    background:rgba(255,255,255,0.4);cursor:pointer;transition:background .2s,width .2s;
-  }
-  .ad-dots button.active{background:#fff;width:20px;border-radius:4px;}
-
-  /* ---------- mobile: in-flow card between hero and stats ---------- */
-  /* No horizontal padding of its own — it sits inside .hero-text, which
-     already has the page's 20px side padding, same as .hero-btns and
-     .stats right above/below it. An extra padding here used to stack on
-     top of that and make the card render ~40px narrower than the Diamond
-     stat boxes; matching .stats' own max-width keeps it the same width as
-     those boxes on larger phones/tablets too. */
-  .mobile-ad-card{display:none;margin:0 0 28px;max-width:560px;}
-  @media (max-width:980px){ .mobile-ad-card.has-ads{display:block;} }
-  .mobile-ad-card .ad-card.lg .ad-card-overlay{min-height:150px;}
-  /* Slimmer top-of-hero banner treatment on phones, tightened as part of
-     fitting the whole hero on one screen with no scroll — see the phone
-     breakpoint further up for the matching text-size cuts. Same selector
-     specificity as the rule above, positioned after it, so this wins at
-     this width without needing !important. */
-  @media (max-width:640px){
-    .mobile-ad-card{margin:0 0 18px;}
-    .mobile-ad-card .ad-card.lg .ad-card-overlay{min-height:132px;padding:12px 14px;gap:3px;}
-  }
-
-  /* ---------- mobile: once-per-visit interstitial ---------- */
-  .ad-interstitial-overlay{
-    display:none;position:fixed;inset:0;z-index:110;background:rgba(5,3,12,0.78);backdrop-filter:blur(4px);
-    align-items:center;justify-content:center;padding:24px;
-  }
-  @media (max-width:980px){ .ad-interstitial-overlay.show{display:flex;} }
-  .ad-interstitial{position:relative;width:100%;max-width:320px;animation:modalPop .25s ease;}
-  .ad-interstitial .ad-card.lg .ad-card-overlay{min-height:280px;}
-  .ad-interstitial-close{
-    position:absolute;top:-14px;right:-14px;z-index:3;width:32px;height:32px;border-radius:50%;
-    background:var(--panel);border:1px solid var(--line);color:var(--hi);cursor:pointer;font-size:14px;
-  }
-
-  /* ---------- admin: Manage Ads panel ---------- */
-  .modal.modal-ads{max-width:480px;}
-  .ads-list{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;max-height:340px;overflow-y:auto;}
-  .ads-row{
-    display:flex;align-items:center;gap:10px;background:var(--void);border:1px solid var(--line);
-    border-radius:10px;padding:9px;
-  }
-  .ads-row img,.ads-row video{width:44px;height:44px;border-radius:8px;object-fit:cover;flex-shrink:0;}
-  .ads-row .meta{min-width:0;flex:1;}
-  .ads-row .meta .h{font-size:13px;font-weight:700;color:var(--hi);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .ads-row .meta .s{font-size:10.5px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .ads-row .row-actions{display:flex;gap:5px;flex-shrink:0;}
-  .ads-row .row-actions button{
-    width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:var(--panel-raised);
-    color:var(--mid);cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;
-  }
-  .ads-row .row-actions button:hover{border-color:var(--violet-dim);color:var(--hi);}
-  .ads-row .row-actions button.del:hover{border-color:var(--signal);color:var(--signal);}
-  .ads-row.inactive{opacity:0.5;}
-  .ads-empty{text-align:center;padding:26px 14px;color:var(--mid);font-size:12.5px;border:1px dashed var(--line);border-radius:10px;margin-bottom:16px;}
-  .modal .field select{
-    width:100%;background:var(--void);border:1px solid var(--line);border-radius:9px;
-    padding:10px 12px;color:var(--hi);font-family:var(--font-main);font-size:14px;font-weight:600;outline:none;
-  }
-  .modal .field-row{display:flex;gap:10px;}
-  .modal .field-row .field{flex:1;}
-  .modal .field-check{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mid);margin-bottom:14px;}
-  .modal .field-check input{width:16px;height:16px;accent-color:var(--violet);cursor:pointer;}
-  .ad-media-upload{display:flex;align-items:center;gap:10px;}
-  .ad-media-preview{
-    width:56px;height:56px;border-radius:10px;object-fit:cover;flex-shrink:0;background:var(--void);
-    border:1px solid var(--line);
-  }
-  .field-hint{font-size:11.5px;color:var(--dim);margin:7px 0 0;line-height:1.5;}
-
-  /* ---------- modal ---------- */
-  .modal-overlay{
-    display:none;position:fixed;inset:0;background:rgba(5,3,12,0.72);backdrop-filter:blur(4px);
-    z-index:100;align-items:center;justify-content:center;padding:20px;
-  }
-  .modal-overlay.show{display:flex;}
-  .modal{
-    background:var(--panel);border:1px solid var(--line);border-radius:16px;
-    width:100%;max-width:380px;max-height:90vh;overflow-y:auto;padding:26px 24px;
-    animation:modalPop .2s ease;
-  }
-  @keyframes modalPop{from{opacity:0;transform:translateY(10px) scale(.98);}to{opacity:1;transform:translateY(0) scale(1);}}
-  .modal h3{font-family:var(--font-main);font-weight:700;font-size:17px;margin:0 0 18px;color:var(--hi);}
-  .modal .field{margin-bottom:14px;}
-  .modal .field label{display:block;font-size:12.5px;color:var(--mid);margin-bottom:6px;font-weight:600;}
-  .modal .field input{
-    width:100%;background:var(--void);border:1px solid var(--line);border-radius:9px;
-    padding:10px 12px;color:var(--hi);font-family:var(--font-main);font-size:14px;font-weight:600;outline:none;
-  }
-  .modal .field input:focus{border-color:var(--violet);}
-  .modal-err{color:var(--signal);font-size:12.5px;margin:-6px 0 12px;display:none;}
-  .modal-err.show{display:block;}
-  .modal-actions{display:flex;gap:10px;margin-top:6px;}
-  .modal-actions button{
-    flex:1;padding:11px;border-radius:10px;font-weight:700;font-size:13.5px;cursor:pointer;border:none;
-    font-family:var(--font-main);
-  }
-  .modal-actions .save{background:var(--violet);color:#fff;}
-  .modal-actions .save:hover{background:#7C4CED;}
-  .modal-actions .save:disabled{background:var(--panel-raised);color:var(--dim);cursor:not-allowed;}
-  .modal-actions .cancel{background:var(--panel-raised);color:var(--mid);border:1px solid var(--line);}
-  .modal-actions .cancel:hover{color:var(--hi);}
-
-  footer{
-    display:flex;justify-content:space-between;padding:26px 48px;
-    border-top:1px solid var(--line);color:var(--dim);font-size:13px;
-    position:relative;z-index:2;background:rgba(var(--void-rgb),0.4);
-  }
-  /* Thin gradient cap on the border, matching the accent bar used on the
-     stat boxes — turns the footer's top edge into a deliberate flourish
-     instead of a plain hairline, so it reads as a designed close to the
-     page rather than "content just stopped". */
-  footer::before{
-    content:"";position:absolute;top:-1px;left:0;right:0;height:1px;
-    background:linear-gradient(90deg,transparent,var(--violet-dim) 20%,var(--cyan) 50%,var(--violet-dim) 80%,transparent);
-    opacity:0.6;
-  }
-  @media (max-width:640px){
-    footer{flex-direction:column;gap:6px;padding:20px 20px 24px;text-align:center;align-items:center;}
-  }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zenith Esports — Top Up MLBB Diamonds</title>
+<meta name="description" content="Top up Mobile Legends: Bang Bang diamonds in Myanmar with KBZ Pay, Wave Pay or AYA Pay. Fast, secure and checked by the Zenith Esports team.">
+<meta name="theme-color" content="#F5F5F7">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Zenith Esports">
+<meta property="og:title" content="Zenith Esports — Top Up MLBB Diamonds">
+<meta property="og:description" content="Top up Mobile Legends: Bang Bang diamonds in Myanmar with KBZ Pay, Wave Pay or AYA Pay. Fast, secure and checked by the Zenith Esports team.">
+<meta property="og:image" content="assets/img/diamond-hero.png">
+<script>(function(d){d.classList.add('js');try{var l=localStorage.getItem('zenith-lang');if(l)d.setAttribute('data-lang',l);}catch(e){}var t=null;try{t=localStorage.getItem('zenith-theme');}catch(e){}var dark=t==='dark'||(t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);d.setAttribute('data-theme',dark?'dark':'light');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dark?'#000000':'#F5F5F7');})(document.documentElement);</script>
+<link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/zenith.css">
 </head>
 <body>
-
-<header>
-  <a class="brand" href="/" id="brand-link"><span class="mark"><img src="assets/zenith-logo.png" alt="Zenith Esports"></span>ZENITH ESPORTS</a>
-  <nav>
-    <a href="/" class="active" data-i18n="nav.home">Home</a>
-    <a href="/tournament" data-i18n="nav.tournament">Tournament</a>
-    <a href="/diamond-plan" data-i18n="nav.diamond">Diamond</a>
-    <a href="/news" data-i18n="nav.news">News</a>
-    <a href="/customer-service" data-i18n="nav.service">Customer Service</a>
-  </nav>
-  <div class="hdr-controls">
-    <button type="button" class="admin-toggle" id="admin-toggle">
-      <span id="admin-toggle-label" data-i18n="tournament.admin.locked">Admin</span>
-    </button>
-    <button type="button" class="ads-manage-btn" id="ads-manage-btn">📢 <span data-i18n="ads.manage_btn">Ads</span></button>
-    <div class="lang-switch" role="group" aria-label="Language">
-      <div class="pill"></div>
-      <button type="button" data-lang="mm">MM</button>
-      <button type="button" data-lang="en">EN</button>
-      <button type="button" data-lang="th">TH</button>
+<a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
+<header class="site-header" id="site-header">
+  <div class="container hdr-inner">
+    <a class="brand" href="/" id="brand-link" aria-label="Zenith Esports">
+      <img class="logo-l" src="assets/img/zenith-mark-black.png" alt="" width="21" height="24"><img class="logo-d" src="assets/img/zenith-mark-white.png" alt="" width="21" height="24"><span>Zenith</span>
+    </a>
+    <nav class="main-nav" id="main-nav" aria-label="Main">
+      <a href="/" data-i18n="nav.home">Home</a>
+      <a href="/diamond-plan" data-i18n="nav.topup">Top up</a>
+      <a href="/order-status" data-i18n="tab.orders">Orders</a>
+      <a href="/tournament" data-i18n="nav.tournament">Tournaments</a>
+      <a href="/news" data-i18n="nav.news">News</a>
+      <a href="/customer-service" data-i18n="nav.service">Support</a>
+    </nav>
+    <div class="hdr-actions">
+      <button type="button" class="admin-toggle" id="admin-toggle"><span id="admin-toggle-label">Admin</span></button>
+      <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria="more.language">
+        <button type="button" data-lang="mm" aria-label="မြန်မာ">MM</button>
+        <button type="button" data-lang="en" aria-label="English">EN</button>
+        <button type="button" data-lang="th" aria-label="ไทย">TH</button>
+      </div>
+      <button type="button" class="icon-btn theme-btn" id="theme-btn" aria-label="Dark mode">
+        <svg class="zi ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="zi ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+      </button>
+      <a class="icon-btn hdr-track" href="/order-status" data-i18n-aria="nav.track" data-i18n-title="nav.track" aria-label="Track order" title="Track order"><span data-icon="receipt"></span></a>
     </div>
-    <button type="button" class="theme-toggle" aria-label="Toggle light / dark mode">
-      <span class="icon-wrap">
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><g class="ray"><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></g></svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.7 15.2A8.5 8.5 0 1 1 8.8 3.3a7 7 0 0 0 11.9 11.9Z"/></svg>
-      </span>
-    </button>
   </div>
-  <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu">☰</button>
 </header>
 
-<div class="hero">
-  <div class="hero-inner">
-  <div class="hero-row">
-  <div class="hero-text">
-    <!-- mobile placement 1: pinned to the very top of the hero, above the
-         eyebrow, so it's the first thing visible on a phone with no scroll
-         needed — see the "no-scroll mobile hero" note further down for how
-         everything below is kept compact enough to fit alongside it. -->
-    <div class="mobile-ad-card" id="mobile-ad-card">
-      <div class="ad-slot-mobile" id="ad-slot-mobile"></div>
+<main id="main">
+  <!-- ============ TOP: greeting, saved player, hero card ============ -->
+  <section class="container home-top" aria-labelledby="home-title">
+    <div class="home-intro">
+      <p class="home-hello enter enter-1" data-i18n="home.hello">Mingalaba</p>
+      <h1 class="home-title enter enter-1" id="home-title" data-i18n="home.title">Ready for more diamonds?</h1>
+      <p class="home-lead enter enter-2" data-i18n="home.hero.text">Get your diamonds instantly and enjoy more in Mobile Legends: Bang Bang.</p>
+      <a class="account-card enter enter-2" id="account-card" href="/diamond-plan"></a>
+      <div class="hero-cta enter enter-3">
+        <a class="btn btn-primary btn-lg" href="/diamond-plan" data-i18n="home.hero.cta">Top Up Now</a>
+        <a class="btn btn-outline btn-lg" href="#packages" data-i18n="home.hero.cta2">See packages</a>
+      </div>
+      <div class="hero-pay enter enter-4">
+        <span data-i18n="home.hero.pay">Pay with</span>
+        <span class="logos" id="hero-pay-logos"></span>
+      </div>
     </div>
-
-    <p class="eyebrow reveal" data-i18n="home.eyebrow">Est. 2026 &nbsp;·&nbsp; Beyond the peak</p>
-    <h1 class="reveal" data-i18n="home.h1">The Ultimate Hub for Esports Tournaments &amp; MLBB Top-Ups</h1>
-    <p class="reveal" data-i18n="home.desc">Join competitive gaming events and get the fastest, most affordable Diamond services tailored for you.</p>
-
-    <div class="hero-btns reveal">
-      <a class="hero-btn primary" href="/tournament" data-i18n="home.btn.tournament">Tournament</a>
-      <a class="hero-btn primary" href="/diamond-plan" data-i18n="home.btn.diamond">Buy Diamond</a>
-    </div>
-
-    <div class="stats reveal-stagger">
-      <div class="stat"><button type="button" class="stat-edit" data-key="tournaments" title="Edit">✏️</button><span class="num" id="stat-tournaments">2+</span><span class="lbl" data-i18n="home.stat.tournament">Tournament</span></div>
-      <div class="stat"><button type="button" class="stat-edit" data-key="diamondSold" title="Edit">✏️</button><span class="num" id="stat-diamondSold">3,000+</span><span class="lbl" data-i18n="home.stat.diamond">Diamond Sold</span></div>
-      <div class="stat"><button type="button" class="stat-edit" data-key="players" title="Edit">✏️</button><span class="num" id="stat-players">700+</span><span class="lbl" data-i18n="home.stat.players">Players</span></div>
-      <div class="stat"><button type="button" class="stat-edit" data-key="rating" title="Edit">✏️</button><span class="num" id="stat-rating">4.9 / 5</span><span class="lbl" data-i18n="home.stat.rating">Rating</span></div>
-    </div>
-  </div>
-
-  <!-- desktop widget: sits beside the hero copy at the top of the hero;
-       the stats and trust strip below run the full page width. -->
-  <aside class="hero-ad" id="hero-ad" aria-label="Sponsored">
-    <div class="ad-glow"></div>
-    <div class="ad-slot" id="ad-slot-desktop"></div>
-    <button type="button" class="ad-nav prev" id="ad-nav-prev" aria-label="Previous ad">‹</button>
-    <button type="button" class="ad-nav next" id="ad-nav-next" aria-label="Next ad">›</button>
-    <div class="ad-dots" id="ad-dots"></div>
-  </aside>
-  </div>
-
-    <div class="highlights reveal-stagger">
-      <div class="highlight">
-        <span class="hl-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg></span>
-        <div class="hl-text">
-          <span class="hl-title" data-i18n="home.highlight.fast.title">Fast Delivery</span>
-          <span class="hl-desc" data-i18n="home.highlight.fast.desc">Most Diamond orders confirmed within minutes</span>
+    <div class="hero-card enter enter-2" id="hero-card">
+      <div class="hero-visual" id="hero-visual" aria-hidden="true">
+        <div class="hv-stage">
+          <div class="hv-halo"></div>
+          <div class="hv-ring"></div>
+          <div class="hv-gem hv-gem-4" data-depth="1.5"><div class="g"><img src="assets/img/gem-f.webp" alt="" width="107" height="84"></div></div>
+          <div class="hv-shadow"></div>
+          <div class="hv-float">
+            <div class="hv-bob">
+              <div class="hv-diamond" id="hv-diamond">
+                <picture>
+                  <source srcset="assets/img/diamond-hero.webp" type="image/webp">
+                  <img src="assets/img/diamond-hero.png" alt="" width="1000" height="718" fetchpriority="high" draggable="false">
+                </picture>
+                <span class="hv-sheen"></span>
+              </div>
+            </div>
+          </div>
+          <div class="hv-gem hv-gem-1" data-depth="1"><div class="g"><img src="assets/img/gem-d.webp" alt="" width="306" height="266"></div></div>
+          <div class="hv-gem hv-gem-2" data-depth="1.8"><div class="g"><img src="assets/img/gem-a.webp" alt="" width="292" height="186"></div></div>
+          <div class="hv-gem hv-gem-3" data-depth="2.4"><div class="g"><img src="assets/img/gem-c.webp" alt="" width="85" height="121"></div></div>
         </div>
       </div>
-      <div class="highlight">
-        <span class="hl-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
-        <div class="hl-text">
-          <span class="hl-title" data-i18n="home.highlight.secure.title">Secure Payment</span>
-          <span class="hl-desc" data-i18n="home.highlight.secure.desc">Every order checked by our team before delivery</span>
-        </div>
-      </div>
-      <div class="highlight">
-        <span class="hl-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14v-3a9 9 0 0 1 18 0v3"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3ZM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg></span>
-        <div class="hl-text">
-          <span class="hl-title" data-i18n="home.highlight.support.title">24/7 Support</span>
-          <span class="hl-desc" data-i18n="home.highlight.support.desc">Real people ready to help on Telegram, anytime</span>
-        </div>
+      <div class="hc-copy">
+        <h2><span class="line" data-i18n="promo.l1">More Diamonds.</span><span class="line" data-i18n="promo.l2">More Value.</span></h2>
+        <p data-i18n="promo.offer.double">Double diamonds on first top-up</p>
+        <a class="btn btn-white btn-sm" href="/diamond-plan?tab=double" data-i18n="promo.cta">See offers</a>
       </div>
     </div>
+  </section>
 
-    <!-- Social rail closing out the hero. The four hrefs are admin-editable
-         (/api/socials) and filled in by renderSocials(); any left blank
-         render as inert placeholders rather than dead links. -->
-    <div class="socials">
-      <span class="socials-label" data-i18n="home.socials.label">Follow Zenith</span>
-      <div class="socials-row">
-        <a class="social tiktok" id="social-tiktok" href="#" aria-label="TikTok">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 3c.4 2.2 1.7 3.6 3.9 3.8v2.6c-1.3.1-2.6-.2-3.9-.9v5.9c0 4.5-4.4 6.9-7.9 4.7-2.3-1.5-2.9-4.6-1.5-6.9 1-1.6 2.8-2.5 4.7-2.3v2.7c-.4-.1-.8-.1-1.2 0-1.1.2-1.8 1.2-1.6 2.3.2 1.1 1.2 1.8 2.3 1.6 1-.2 1.7-1 1.7-2V3h3.5Z"/></svg>
-        </a>
-        <a class="social facebook" id="social-facebook" href="#" aria-label="Facebook">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0 0 22 12Z"/></svg>
-        </a>
-        <a class="social youtube" id="social-youtube" href="#" aria-label="YouTube">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 12s0-3.2-.4-4.7c-.2-.8-.9-1.5-1.7-1.7C19.4 5.2 12 5.2 12 5.2s-7.4 0-8.9.4c-.8.2-1.5.9-1.7 1.7C1 8.8 1 12 1 12s0 3.2.4 4.7c.2.8.9 1.5 1.7 1.7 1.5.4 8.9.4 8.9.4s7.4 0 8.9-.4c.8-.2 1.5-.9 1.7-1.7.4-1.5.4-4.7.4-4.7ZM9.8 15.3V8.7l6 3.3-6 3.3Z"/></svg>
-        </a>
-        <a class="social telegram" id="social-telegram" href="#" aria-label="Telegram">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.3 18.9 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.2.2-.5.5-1 .5l.3-4.7 8.6-7.7c.4-.3-.1-.5-.6-.2L6.9 13.1 2.4 11.7c-1-.3-1-1 .2-1.4l18-6.9c.8-.3 1.5.2 1.3 1Z"/></svg>
-        </a>
-        <button type="button" class="socials-edit" id="socials-edit" title="Edit links">✏️</button>
+  <!-- ============ SPONSORED (admin-managed via /api/ads) ============ -->
+  <section class="container home-ad" id="home-ad" aria-label="Sponsored" data-i18n-aria="ads.sponsored" hidden>
+    <div class="ad-frame" id="ad-frame" hidden>
+      <div class="ad-slot" id="ad-slot" aria-live="off"></div>
+      <button type="button" class="ad-nav prev" id="ad-prev" aria-label="Previous ad"><span data-icon="back"></span></button>
+      <button type="button" class="ad-nav next" id="ad-next" aria-label="Next ad"><span data-icon="chevron"></span></button>
+      <div class="ad-dots" id="ad-dots"></div>
+    </div>
+    <div class="admin-row"><button type="button" class="create-btn" id="ads-manage-btn"><span data-icon="edit"></span><span data-i18n="ads.manage.title">Manage Ads</span></button></div>
+  </section>
+
+  <!-- ============ QUICK TOP UP ============ -->
+  <section class="container home-sec" id="packages" aria-labelledby="packs-title">
+    <div class="section-head">
+      <h2 id="packs-title" data-i18n="home.quick">Quick top up</h2>
+      <a class="see-all" href="/diamond-plan" data-i18n="home.seeall">See all</a>
+    </div>
+    <div class="pack-grid cols-3 scroll-sm" id="home-packs"></div>
+    <div id="recent-order"></div>
+  </section>
+
+  <!-- ============ OFFERS ============ -->
+  <section class="container home-sec" id="promotions" aria-labelledby="offers-title">
+    <div class="section-head"><h2 id="offers-title" data-i18n="home.offers">Offers</h2></div>
+    <div class="offer-grid">
+      <a class="offer-card" href="/diamond-plan?tab=double">
+        <span class="oc-ic">x2</span>
+        <span class="oc-txt"><b data-i18n="home.offer.double.title">Double diamonds</b><span data-i18n="home.offer.double.text">On the first purchase of each package</span></span>
+        <span class="lr-chev" data-icon="chevron"></span>
+      </a>
+      <a class="offer-card" href="/diamond-plan?tab=pass">
+        <span class="oc-ic"><img src="assets/img/gem-d.webp" alt="" width="306" height="266" loading="lazy"></span>
+        <span class="oc-txt"><b data-i18n="home.offer.pass.title">Weekly Diamond Pass</b><span data-i18n="home.offer.pass.text">Claim diamonds every day for 7 days</span></span>
+        <span class="lr-chev" data-icon="chevron"></span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ============ TOURNAMENTS ============ -->
+  <section class="container home-sec" aria-labelledby="tz-title">
+    <div class="section-head">
+      <h2 id="tz-title" data-i18n="home.tz.title">Compete with Zenith</h2>
+      <a class="see-all" href="/tournament" data-i18n="home.tz.all">All tournaments</a>
+    </div>
+    <div class="tz-grid" id="home-tournaments"></div>
+  </section>
+
+  <!-- ============ WHY ZENITH ============ -->
+  <section class="container home-sec" aria-labelledby="why-title">
+    <div class="section-head"><h2 id="why-title" data-i18n="home.why">Why Zenith</h2></div>
+    <div class="trust-grid">
+      <div class="trust-item">
+        <span class="trust-ic" data-icon="bolt"></span>
+        <div><h3 data-i18n="trust.delivery.title">Instant Delivery</h3><p data-i18n="trust.delivery.text">Diamonds reach your account minutes after we confirm your payment.</p></div>
+      </div>
+      <div class="trust-item">
+        <span class="trust-ic" data-icon="lock"></span>
+        <div><h3 data-i18n="trust.secure.title">Secure Payment</h3><p data-i18n="trust.secure.text">Pay with KBZ Pay, Wave Pay or AYA Pay. We never ask for your game password.</p></div>
+      </div>
+      <div class="trust-item">
+        <span class="trust-ic" data-icon="headset"></span>
+        <div><h3 data-i18n="trust.support.title">24/7 Support</h3><p data-i18n="trust.support.text">Message us on Telegram or Viber whenever you need help with an order.</p></div>
+      </div>
+      <div class="trust-item">
+        <span class="trust-ic" data-icon="verified"></span>
+        <div><h3 data-i18n="trust.trusted.title">Trusted Service</h3><p data-i18n="trust.trusted.text">A person on our team checks every order before diamonds are sent.</p></div>
       </div>
     </div>
+  </section>
+
+  <!-- ============ HOW IT WORKS ============ -->
+  <section class="container home-sec" id="how" aria-labelledby="how-title">
+    <div class="section-head">
+      <div>
+        <h2 id="how-title" data-i18n="how.title">How it works</h2>
+        <p class="lead" data-i18n="how.text">Four steps, usually done in a few minutes.</p>
+      </div>
+    </div>
+    <ol class="steps">
+      <li><h3 data-i18n="how.s1.title">Choose a package</h3><p data-i18n="how.s1.text">Pick the number of diamonds you want, or one of the current offers.</p></li>
+      <li><h3 data-i18n="how.s2.title">Enter your account</h3><p data-i18n="how.s2.text">Type your Player ID and Zone ID. We show your in-game name so you can check it.</p></li>
+      <li><h3 data-i18n="how.s3.title">Pay and upload</h3><p data-i18n="how.s3.text">Send the total with your mobile wallet and upload the screenshot.</p></li>
+      <li><h3 data-i18n="how.s4.title">Receive diamonds</h3><p data-i18n="how.s4.text">We confirm the payment and send the diamonds. Track it with your order number.</p></li>
+    </ol>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section class="container home-sec" id="about" aria-labelledby="about-title">
+    <div class="about-grid">
+      <h2 id="about-title" data-i18n="about.title">About Zenith</h2>
+      <p class="lead" data-i18n="about.text">Zenith Esports started in 2026 to give the Mobile Legends community two things in one place: competitive tournaments and a diamond top-up you can rely on.</p>
+    </div>
+    <div class="stats">
+        <div class="stat"><button type="button" class="stat-edit" data-key="tournaments" data-i18n-aria="admin.edit" aria-label="Edit"><span data-icon="edit"></span></button><span class="num" id="stat-tournaments">2+</span><span class="lbl" data-i18n="home.stat.tournament">Tournaments</span></div>
+        <div class="stat"><button type="button" class="stat-edit" data-key="diamondSold" data-i18n-aria="admin.edit" aria-label="Edit"><span data-icon="edit"></span></button><span class="num" id="stat-diamondSold">3,000+</span><span class="lbl" data-i18n="home.stat.diamond">Diamonds sold</span></div>
+        <div class="stat"><button type="button" class="stat-edit" data-key="players" data-i18n-aria="admin.edit" aria-label="Edit"><span data-icon="edit"></span></button><span class="num" id="stat-players">700+</span><span class="lbl" data-i18n="home.stat.players">Players</span></div>
+        <div class="stat"><button type="button" class="stat-edit" data-key="rating" data-i18n-aria="admin.edit" aria-label="Edit"><span data-icon="edit"></span></button><span class="num" id="stat-rating">4.9 / 5</span><span class="lbl" data-i18n="home.stat.rating">Rating</span></div>
+    </div>
+  </section>
+
+  <!-- ============ FOLLOW (admin-editable via /api/socials) ============ -->
+  <section class="container home-sec" id="follow" aria-labelledby="follow-title">
+    <div class="section-head">
+      <h2 id="follow-title" data-i18n="home.socials.label">Follow Zenith</h2>
+      <button type="button" class="create-btn" id="socials-edit"><span data-icon="edit"></span><span data-i18n="home.socials.edit.title">Edit social links</span></button>
+    </div>
+    <div class="socials-row">
+      <a class="social" id="social-tiktok" href="#"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.5 3c.4 2.2 1.7 3.6 3.9 3.8v2.6c-1.3.1-2.6-.2-3.9-.9v5.9c0 4.5-4.4 6.9-7.9 4.7-2.3-1.5-2.9-4.6-1.5-6.9 1.1-1.8 3.2-2.7 5.2-2.3v2.7c-.7-.2-1.5-.1-2.1.3-1.2.8-1.3 2.6-.2 3.5 1.2 1 3.1.3 3.4-1.3.1-.3.1-.6.1-.9V3h3z"/></svg><span>TikTok</span></a>
+      <a class="social" id="social-facebook" href="#"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 22 12z"/></svg><span>Facebook</span></a>
+      <a class="social" id="social-youtube" href="#"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 12s0-3.2-.4-4.7c-.2-.8-.9-1.5-1.7-1.7C19.4 5.2 12 5.2 12 5.2s-7.4 0-8.9.4c-.8.2-1.5.9-1.7 1.7C1 8.8 1 12 1 12s0 3.2.4 4.7c.2.8.9 1.5 1.7 1.7 1.5.4 8.9.4 8.9.4s7.4 0 8.9-.4c.8-.2 1.5-.9 1.7-1.7.4-1.5.4-4.7.4-4.7zM9.8 15V9l5.7 3-5.7 3z"/></svg><span>YouTube</span></a>
+      <a class="social" id="social-telegram" href="#"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.9 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.2.2-.5.5-1 .5l.3-4.7 8.6-7.7c.4-.3-.1-.5-.6-.2L6.9 13.1l-4.6-1.4c-1-.3-1-1 .2-1.5l18-6.9c.8-.3 1.6.2 1.4 1z"/></svg><span>Telegram</span></a>
+    </div>
+  </section>
+
+  <!-- ============ HELP ============ -->
+  <section class="container home-sec" style="padding-bottom:clamp(32px,7vw,104px)">
+    <div class="list-card">
+      <a class="list-row" href="/customer-service#faq">
+        <span class="lr-ic" data-icon="chat"></span>
+        <span class="lr-txt"><span data-i18n="home.faq.title">Questions?</span><small data-i18n="home.faq.text">Answers about IDs, payment and delivery.</small></span>
+        <span class="lr-chev" data-icon="chevron"></span>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="ft-grid">
+      <div class="ft-brand">
+        <a class="brand" href="/"><img class="logo-l" src="assets/img/zenith-mark-black.png" alt="" width="22" height="25"><img class="logo-d" src="assets/img/zenith-mark-white.png" alt="" width="22" height="25"><span>Zenith Esports</span></a>
+        <p data-i18n="footer.about">MLBB diamond top-ups and community tournaments, run by Zenith Esports since 2026.</p>
+        <div class="ft-contact">
+          <a data-contact="telegram" href="#" target="_blank" rel="noopener"><img src="assets/telegram-icon.png" alt="" width="26" height="26">Telegram</a>
+          <a data-contact="viber" href="#"><img src="assets/viber-icon.png" alt="" width="26" height="26">Viber</a>
+        </div>
+      </div>
+      <div class="ft-col">
+        <h4 data-i18n="footer.store">Store</h4>
+        <ul>
+          <li><a href="/diamond-plan" data-i18n="footer.topup">Top up diamonds</a></li>
+          <li><a href="/diamond-plan?tab=double" data-i18n="footer.promotions">Promotions</a></li>
+          <li><a href="/#how" data-i18n="footer.how">How it works</a></li>
+          <li><a href="/order-status" data-i18n="footer.track">Track an order</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4 data-i18n="footer.company">Zenith</h4>
+        <ul>
+          <li><a href="/#about" data-i18n="footer.aboutus">About us</a></li>
+          <li><a href="/tournament" data-i18n="footer.tournaments">Tournaments</a></li>
+          <li><a href="/news" data-i18n="footer.news">News</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4 data-i18n="footer.help">Help</h4>
+        <ul>
+          <li><a href="/customer-service#faq" data-i18n="footer.faq">FAQ</a></li>
+          <li><a href="/customer-service" data-i18n="footer.support">Customer support</a></li>
+          <li><a href="/customer-service#contact" data-i18n="footer.contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4 data-i18n="footer.legal">Legal</h4>
+        <ul>
+          <li><a href="/terms" data-i18n="footer.terms">Terms &amp; Conditions</a></li>
+          <li><a href="/privacy" data-i18n="footer.privacy">Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ft-bottom">
+      <span>© 2026 Zenith Esports</span>
+      <p data-i18n="footer.disclaimer">Mobile Legends: Bang Bang is a trademark of Moonton. Zenith Esports is not affiliated with or endorsed by Moonton.</p>
+    </div>
   </div>
-
-</div>
-
-<!-- mobile placement 2: sticky bottom banner -->
-<!-- mobile placement 3: full-screen interstitial, shown once per visit -->
-<div class="ad-interstitial-overlay" id="ad-interstitial-overlay">
-  <div class="ad-interstitial" id="ad-interstitial">
-    <button type="button" class="ad-interstitial-close" id="ad-interstitial-close" aria-label="Close">✕</button>
-    <div id="ad-slot-interstitial"></div>
-  </div>
-</div>
-
-<footer>
-  <span data-i18n="footer.est">EST 2026</span>
-  <span data-i18n="footer.tagline">Beyond the peak — Zenith Esports</span>
 </footer>
+<nav class="tabbar" id="tabbar" aria-label="App" data-i18n-aria="tab.aria">
+  <a href="/" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M3.5 10.6 12 3.5l8.5 7.1V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></svg><span data-i18n="tab.home">Home</span></a>
+  <a href="/diamond-plan" data-tab="topup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M6 4h12l3 5-9 11L3 9z"/><path class="k" d="M3 9h18"/></svg><span data-i18n="tab.topup">Top up</span></a>
+  <a href="/order-status" data-tab="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path class="k" d="M9 8h6M9 12h6"/></svg><span data-i18n="tab.orders">Orders</span></a>
+  <a href="/tournament" data-tab="events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 21h6"/></svg><span data-i18n="tab.events">Events</span></a>
+  <a href="/more" data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="currentColor" stroke="none"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></g></svg><span data-i18n="tab.more">More</span></a>
+</nav>
 
 <!-- ---------- admin passcode modal ---------- -->
-<div class="modal-overlay" id="admin-modal">
+<div class="modal-overlay" id="admin-modal" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
   <div class="modal">
-    <h3 data-i18n="tournament.admin.prompt.title">Enter admin passcode</h3>
-    <div class="field">
-      <input type="password" id="admin-passcode-input" data-i18n-placeholder="tournament.admin.prompt.placeholder" placeholder="Passcode">
-    </div>
+    <h3 id="admin-modal-title" data-i18n="tournament.admin.prompt.title">Enter admin passcode</h3>
+    <div class="field"><input type="password" id="admin-passcode-input" data-i18n-placeholder="tournament.admin.prompt.placeholder" placeholder="Passcode" autocomplete="current-password"></div>
     <div class="modal-err" id="admin-modal-err" data-i18n="tournament.admin.prompt.wrong">Incorrect passcode</div>
     <div class="modal-actions">
       <button class="cancel" id="admin-modal-cancel" data-i18n="tournament.admin.prompt.cancel">Cancel</button>
@@ -782,14 +295,14 @@
 </div>
 
 <!-- ---------- edit stat modal ---------- -->
-<div class="modal-overlay" id="stat-modal">
+<div class="modal-overlay" id="stat-modal" role="dialog" aria-modal="true" aria-labelledby="stat-modal-title">
   <div class="modal">
-    <h3 data-i18n="home.admin.edit.title">Edit stat</h3>
+    <h3 id="stat-modal-title" data-i18n="home.admin.edit.title">Edit stat</h3>
     <div class="field">
-      <label data-i18n="home.admin.edit.label">Value</label>
+      <label for="stat-value-input" data-i18n="home.admin.edit.label">Value</label>
       <input type="text" id="stat-value-input" maxlength="20">
     </div>
-    <div class="modal-err" id="stat-modal-err">Error</div>
+    <div class="modal-err" id="stat-modal-err"></div>
     <div class="modal-actions">
       <button class="cancel" id="stat-modal-cancel" data-i18n="tournament.form.cancel">Cancel</button>
       <button class="save" id="stat-modal-save" data-i18n="tournament.form.save">Save</button>
@@ -797,27 +310,24 @@
   </div>
 </div>
 
-<!-- ---------- edit social links modal ---------- -->
-<div class="modal-overlay" id="socials-modal">
+
+<!-- ---------- sponsored pop-up (once per visit) ---------- -->
+<div class="ad-pop" id="ad-pop" role="dialog" aria-modal="true" aria-label="Sponsored" hidden>
+  <div class="ad-pop-box">
+    <button type="button" class="icon-btn ad-pop-close" id="ad-pop-close" aria-label="Close"><span data-icon="close"></span></button>
+    <div id="ad-pop-slot"></div>
+  </div>
+</div>
+
+<!-- ---------- edit social links ---------- -->
+<div class="modal-overlay" id="socials-modal" role="dialog" aria-modal="true" aria-labelledby="socials-modal-title">
   <div class="modal">
-    <h3 data-i18n="home.socials.edit.title">Edit social links</h3>
-    <p class="modal-hint" data-i18n="home.socials.edit.hint">Leave a field empty to hide that icon's link.</p>
-    <div class="field">
-      <label>TikTok</label>
-      <input type="url" id="social-input-tiktok" maxlength="300" placeholder="https://www.tiktok.com/@yourpage">
-    </div>
-    <div class="field">
-      <label>Facebook</label>
-      <input type="url" id="social-input-facebook" maxlength="300" placeholder="https://www.facebook.com/yourpage">
-    </div>
-    <div class="field">
-      <label>YouTube</label>
-      <input type="url" id="social-input-youtube" maxlength="300" placeholder="https://www.youtube.com/@yourchannel">
-    </div>
-    <div class="field">
-      <label>Telegram</label>
-      <input type="url" id="social-input-telegram" maxlength="300" placeholder="https://t.me/yourchannel">
-    </div>
+    <h3 id="socials-modal-title" data-i18n="home.socials.edit.title">Edit social links</h3>
+    <p class="field-hint" style="margin:-10px 0 16px" data-i18n="home.socials.edit.hint">Leave a field empty to hide that icon's link.</p>
+    <div class="field"><label for="social-input-tiktok">TikTok</label><input type="url" id="social-input-tiktok" maxlength="300" placeholder="https://www.tiktok.com/@yourpage"></div>
+    <div class="field"><label for="social-input-facebook">Facebook</label><input type="url" id="social-input-facebook" maxlength="300" placeholder="https://www.facebook.com/yourpage"></div>
+    <div class="field"><label for="social-input-youtube">YouTube</label><input type="url" id="social-input-youtube" maxlength="300" placeholder="https://www.youtube.com/@yourchannel"></div>
+    <div class="field"><label for="social-input-telegram">Telegram</label><input type="url" id="social-input-telegram" maxlength="300" placeholder="https://t.me/yourchannel"></div>
     <div class="modal-err" id="socials-modal-err">Error</div>
     <div class="modal-actions">
       <button class="cancel" id="socials-modal-cancel" data-i18n="tournament.form.cancel">Cancel</button>
@@ -826,12 +336,12 @@
   </div>
 </div>
 
-<!-- ---------- manage ads modal ---------- -->
-<div class="modal-overlay" id="ads-modal">
+<!-- ---------- manage ads ---------- -->
+<div class="modal-overlay" id="ads-modal" role="dialog" aria-modal="true" aria-labelledby="ads-modal-title">
   <div class="modal modal-ads">
-    <h3 data-i18n="ads.manage.title">Manage Ads</h3>
+    <h3 id="ads-modal-title" data-i18n="ads.manage.title">Manage Ads</h3>
     <div class="ads-list" id="ads-list"></div>
-    <div class="ads-empty" id="ads-empty" style="display:none;" data-i18n="ads.manage.empty">No ads yet — add one below.</div>
+    <p class="ads-empty" id="ads-empty" hidden data-i18n="ads.manage.empty">No ads yet — add one below.</p>
     <div class="modal-actions">
       <button class="cancel" id="ads-modal-close" data-i18n="ads.manage.close">Close</button>
       <button class="save" id="ads-add-btn" data-i18n="ads.manage.add">+ Add Ad</button>
@@ -839,35 +349,32 @@
   </div>
 </div>
 
-<!-- ---------- add/edit ad modal ---------- -->
-<div class="modal-overlay" id="ad-form-modal">
+<!-- ---------- add / edit ad ---------- -->
+<div class="modal-overlay" id="ad-form-modal" role="dialog" aria-modal="true" aria-labelledby="ad-form-title">
   <div class="modal">
     <h3 id="ad-form-title" data-i18n="ads.form.title_add">Add ad</h3>
     <div class="field">
-      <label data-i18n="ads.form.media">Image / GIF (max 3MB) or MP4 / WebM video (max 6MB)</label>
+      <span class="label" data-i18n="ads.form.media">Image / GIF (max 3MB) or MP4 / WebM video (max 6MB)</span>
       <div class="ad-media-upload">
-        <img class="ad-media-preview" id="ad-media-preview" src="" alt="" style="display:none;">
-        <video class="ad-media-preview" id="ad-media-preview-video" muted loop autoplay playsinline style="display:none;"></video>
-        <button type="button" class="upload-btn" id="ad-media-upload-btn" data-i18n="ads.form.upload">Choose file</button>
-        <input type="file" accept="image/png,image/jpeg,image/gif,image/webp,video/mp4,video/webm" id="ad-media-input" style="display:none;">
+        <img class="ad-media-preview" id="ad-media-preview" src="" alt="" hidden>
+        <video class="ad-media-preview" id="ad-media-preview-video" muted loop autoplay playsinline hidden></video>
+        <button type="button" class="btn btn-secondary btn-sm" id="ad-media-upload-btn" data-i18n="ads.form.upload">Choose file</button>
+        <input type="file" accept="image/png,image/jpeg,image/gif,image/webp,video/mp4,video/webm" id="ad-media-input" hidden>
       </div>
       <p class="field-hint" data-i18n="ads.form.media_hint">Video ads autoplay muted and loop — keep clips short (3-6s) and compressed for best results.</p>
     </div>
-    <div class="field">
-      <label data-i18n="ads.form.headline">Headline</label>
-      <input type="text" id="ad-f-headline" maxlength="60">
+    <div class="field"><label for="ad-f-headline" data-i18n="ads.form.headline">Headline</label><input type="text" id="ad-f-headline" maxlength="60"></div>
+    <div class="field-row">
+      <div class="field"><label for="ad-f-badge" data-i18n="ads.form.badge">Badge (optional)</label><input type="text" id="ad-f-badge" maxlength="30" placeholder="SPECIAL OFFER"></div>
+      <div class="field"><label for="ad-f-subtext" data-i18n="ads.form.subtext">Subtext (optional)</label><input type="text" id="ad-f-subtext" maxlength="80"></div>
     </div>
     <div class="field-row">
-      <div class="field"><label data-i18n="ads.form.badge">Badge (optional)</label><input type="text" id="ad-f-badge" maxlength="30" placeholder="SPECIAL OFFER"></div>
-      <div class="field"><label data-i18n="ads.form.subtext">Subtext (optional)</label><input type="text" id="ad-f-subtext" maxlength="80"></div>
-    </div>
-    <div class="field-row">
-      <div class="field"><label data-i18n="ads.form.cta_text">Button text (optional)</label><input type="text" id="ad-f-cta-text" maxlength="24" placeholder="Top Up Now"></div>
-      <div class="field"><label data-i18n="ads.form.cta_link">Button link (optional)</label><input type="text" id="ad-f-cta-link" maxlength="300" placeholder="/diamond-plan"></div>
+      <div class="field"><label for="ad-f-cta-text" data-i18n="ads.form.cta_text">Button text (optional)</label><input type="text" id="ad-f-cta-text" maxlength="24" placeholder="Top Up Now"></div>
+      <div class="field"><label for="ad-f-cta-link" data-i18n="ads.form.cta_link">Button link (optional)</label><input type="text" id="ad-f-cta-link" maxlength="300" placeholder="/diamond-plan"></div>
     </div>
     <div class="field-row">
       <div class="field">
-        <label data-i18n="ads.form.transition">Transition</label>
+        <label for="ad-f-transition" data-i18n="ads.form.transition">Transition</label>
         <select id="ad-f-transition">
           <option value="fade" data-i18n="ads.form.transition.fade">Fade</option>
           <option value="slide" data-i18n="ads.form.transition.slide">Slide</option>
@@ -877,7 +384,7 @@
         </select>
       </div>
       <div class="field">
-        <label data-i18n="ads.form.placement">Show on</label>
+        <label for="ad-f-placement" data-i18n="ads.form.placement">Show on</label>
         <select id="ad-f-placement">
           <option value="both" data-i18n="ads.form.placement.both">Desktop &amp; Mobile</option>
           <option value="desktop" data-i18n="ads.form.placement.desktop">Desktop only</option>
@@ -894,637 +401,460 @@
     </div>
   </div>
 </div>
-
-<script src="js/app-shared.js"></script>
+<script src="js/zenith-config.js"></script>
+<script src="js/zenith-i18n.js"></script>
+<script src="js/zenith-i18n-site.js"></script>
+<script src="js/zenith-i18n-app.js"></script>
+<script src="js/zenith-core.js"></script>
 <script>
-function t(key, fallback){
-  const v = window.ZenithI18n && window.ZenithI18n.t(key);
-  return v || fallback || key;
-}
+(function(){
+  var Z = window.Zenith, CFG = Z.config, t = Z.t, esc = Z.esc;
 
-const ADMIN_KEY = 'zenith-admin-passcode';
-let isAdmin = false;
-function getPasscode(){ return sessionStorage.getItem(ADMIN_KEY) || ''; }
-
-let homeStats = { tournaments:'2+', diamondSold:'3,000+', players:'700+', rating:'4.9 / 5' };
-
-function renderStats(){
-  document.getElementById('stat-tournaments').textContent = homeStats.tournaments;
-  document.getElementById('stat-diamondSold').textContent = homeStats.diamondSold;
-  document.getElementById('stat-players').textContent = homeStats.players;
-  document.getElementById('stat-rating').textContent = homeStats.rating;
-  document.querySelectorAll('.stat-edit').forEach(btn => btn.classList.toggle('show', isAdmin));
-}
-
-async function loadStats(){
-  try {
-    const res = await fetch('/api/home-stats');
-    const data = await res.json();
-    homeStats = { ...homeStats, ...data };
-  } catch (e) { /* keep defaults */ }
-  renderStats();
-}
-loadStats();
-
-/* ---- "Follow Zenith" social links (admin-editable via /api/socials) ---- */
-const SOCIAL_KEYS = ['tiktok', 'facebook', 'youtube', 'telegram'];
-let socials = { tiktok:'', facebook:'', youtube:'', telegram:'' };
-
-function renderSocials(){
-  SOCIAL_KEYS.forEach(key => {
-    const el = document.getElementById('social-' + key);
-    if (!el) return;
-    const url = (socials[key] || '').trim();
-    if (url) {
-      el.href = url;
-      el.target = '_blank';
-      el.rel = 'noopener';
-      el.removeAttribute('data-empty');
-    } else {
-      // No link set yet — keep the icon visible but inert, rather than
-      // letting it look clickable and go nowhere.
-      el.href = '#';
-      el.removeAttribute('target');
-      el.removeAttribute('rel');
-      el.setAttribute('data-empty', '');
+  /* ---------- hero: mouse-driven 3D tilt + gem parallax ---------- */
+  (function hero(){
+    var visual = document.getElementById('hero-visual');
+    var diamond = document.getElementById('hv-diamond');
+    var gems = [].slice.call(visual.querySelectorAll('.hv-gem'));
+    if (Z.reduceMotion || !Z.finePointer) return;
+    var tx = 0, ty = 0, x = 0, y = 0, running = false;
+    var hero = document.getElementById('hero-card');
+    function frame(){
+      x += (tx - x) * 0.07; y += (ty - y) * 0.07;
+      diamond.style.setProperty('--rx', (-y * 11).toFixed(2) + 'deg');
+      diamond.style.setProperty('--ry', (x * 16).toFixed(2) + 'deg');
+      gems.forEach(function(g){
+        var d = parseFloat(g.getAttribute('data-depth')) || 1;
+        g.style.setProperty('--px', (x * d * 16).toFixed(1) + 'px');
+        g.style.setProperty('--py', (y * d * 12).toFixed(1) + 'px');
+      });
+      if (Math.abs(tx - x) > 0.001 || Math.abs(ty - y) > 0.001) requestAnimationFrame(frame);
+      else running = false;
     }
-  });
-  const editBtn = document.getElementById('socials-edit');
-  if (editBtn) editBtn.classList.toggle('show', isAdmin);
-}
+    function kick(){ if (!running){ running = true; requestAnimationFrame(frame); } }
+    hero.addEventListener('pointermove', function(e){
+      var r = visual.getBoundingClientRect();
+      tx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width * 0.75)));
+      ty = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height * 0.75)));
+      kick();
+    });
+    hero.addEventListener('pointerleave', function(){ tx = 0; ty = 0; kick(); });
+  })();
 
-async function loadSocials(){
-  try {
-    const res = await fetch('/api/socials');
-    socials = { ...socials, ...(await res.json()) };
-  } catch (e) { /* leave every icon as an inert placeholder */ }
-  renderSocials();
-}
-loadSocials();
+  /* payment logos under the hero CTA come from the payment config */
+  document.getElementById('hero-pay-logos').innerHTML = (CFG.payments || [])
+    .filter(function(p){ return p.enabled !== false; })
+    .map(function(p){ return '<img src="' + esc(p.logo) + '" alt="' + esc(p.name) + '" width="30" height="30" loading="lazy">'; }).join('');
 
-// A blank field is valid (it just hides that icon's link); anything else must
-// be a real http(s) URL. The server re-validates — this is only so the admin
-// gets told immediately instead of silently having a value dropped.
-document.getElementById('socials-edit').addEventListener('click', () => {
-  SOCIAL_KEYS.forEach(k => { document.getElementById('social-input-' + k).value = socials[k] || ''; });
-  document.getElementById('socials-modal-err').classList.remove('show');
-  document.getElementById('socials-modal').classList.add('show');
-});
-document.getElementById('socials-modal-cancel').addEventListener('click', () => {
-  document.getElementById('socials-modal').classList.remove('show');
-});
-document.getElementById('socials-modal-save').addEventListener('click', async () => {
-  const err = document.getElementById('socials-modal-err');
-  const next = {};
-  for (const k of SOCIAL_KEYS) {
-    let v = document.getElementById('social-input-' + k).value.trim();
-    if (v && !/^https?:\/\//i.test(v)) v = 'https://' + v; // tolerate a bare domain
-    if (v && !/^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(v)) {
-      err.textContent = t('home.socials.edit.invalid','Please enter a valid link (or leave it empty).');
-      err.classList.add('show');
+  /* ---------- saved player + last order (stored on this phone only) ---------- */
+  function renderAccount(){
+    var el = document.getElementById('account-card'), p = Z.store.player();
+    if (p){
+      var name = p.ign || (t('co.playerid','Player ID') + ' ' + p.id);
+      var initials = Z.initials(p.ign);
+      el.href = '/diamond-plan';
+      el.innerHTML = '<span class="av">' + esc(initials) + '</span><span class="ac-txt"><b>' + esc(name) + '</b><span>' +
+        esc(t('home.account.ids','ID {id} · Zone {zone}').replace('{id}', p.id).replace('{zone}', p.zone)) + '</span></span>' +
+        '<span class="chip chip-blue">' + Z.icons.check + esc(t('home.account.saved','Saved')) + '</span>';
+    } else {
+      el.href = '/diamond-plan';
+      el.innerHTML = '<span class="av empty">' + Z.icons.user + '</span><span class="ac-txt"><b>' + esc(t('home.account.add','Add your Player ID')) + '</b><span>' +
+        esc(t('home.account.add.sub','Saved on this phone for faster top-ups')) + '</span></span><span class="lr-chev">' + Z.icons.chevron + '</span>';
+    }
+  }
+  var recentStatus = null;
+  function renderRecent(){
+    var el = document.getElementById('recent-order'), list = Z.store.orders();
+    if (!list.length){ el.innerHTML = ''; return; }
+    var o = list[0];
+    var sub = [o.code, o.amount != null ? Z.money(o.amount) : ''].filter(Boolean).join(' · ');
+    el.innerHTML = '<a class="recent-order" href="/order-status?code=' + encodeURIComponent(o.code) + '">' +
+      '<span class="lr-ic" style="width:44px;height:44px;border-radius:14px;background:var(--surface-2);display:flex;align-items:center;justify-content:center">' + Z.icons.receipt + '</span>' +
+      '<span class="ro-txt"><b>' + esc(t('home.recent','Your last order')) + '</b><span>' + esc(sub) + '</span></span>' +
+      (recentStatus ? Z.statusChip(recentStatus) : '<span class="see-all">' + esc(t('home.recent.track','Track')) + '</span>') + '</a>';
+  }
+  renderAccount(); renderRecent();
+  (function(){
+    var list = Z.store.orders(); if (!list.length) return;
+    fetch(CFG.api.orders + '/' + encodeURIComponent(list[0].code)).then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(o){ if (o && o.status){ recentStatus = Z.customerStatus(o.status); renderRecent(); } }).catch(function(){});
+  })();
+
+  /* ---------- package preview ---------- */
+  var packs = (CFG.diamond.packs || []).slice();
+  function packCard(p){
+    var parts = Z.splitAmt(p.amt), total = Z.amtValue(p.amt);
+    var featured = String(CFG.diamond.featured && CFG.diamond.featured.diamond) === String(p.amt);
+    var labelKey = (CFG.diamond.labels || {})['diamond:' + p.amt];
+    return '<article class="pack link-card">' +
+      (featured ? '<span class="pack-badge">' + esc(t('pack.popular','Most popular')) + '</span>' : '') +
+      '<div class="pack-media"><img src="' + esc(Z.packImage(total)) + '" alt="" loading="lazy"></div>' +
+      '<div class="pack-body">' +
+        '<div class="pack-qty"><b>' + esc(parts.raw || parts.base.toLocaleString()) + '</b><span>' + esc(t('pack.unit','diamonds')) + '</span></div>' +
+        (labelKey ? '<div class="pack-meta"><span class="pack-label">' + esc(t(labelKey, labelKey)) + '</span></div>' : '') +
+        '<div class="pack-foot"><span class="pack-price">' + esc(Z.money(p.price)) + '</span><span class="pack-cta">' + esc(t('pack.buy','Top up')) + '</span></div>' +
+      '</div>' +
+      '<a class="pack-hit" href="/diamond-plan?pack=' + encodeURIComponent(p.amt) + '" aria-label="' + esc(t('pack.aria','{n} diamonds, {p}').replace('{n}', p.amt).replace('{p}', Z.money(p.price))) + '"></a>' +
+    '</article>';
+  }
+  function renderPacks(){
+    var sorted = packs.slice().sort(function(a,b){ return Z.amtValue(a.amt) - Z.amtValue(b.amt); });
+    var el = document.getElementById('home-packs');
+    el.innerHTML = sorted.slice(0, 6).map(packCard).join('');
+    Z.bindTilt(el, '.pack', 4);
+  }
+  renderPacks();
+  fetch(CFG.api.pricing).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+    if (d && Array.isArray(d.diamondPacks) && d.diamondPacks.length){ packs = d.diamondPacks; renderPacks(); }
+  }).catch(function(){});
+
+  /* ---------- tournaments teaser ---------- */
+  var tournaments = [];
+  function renderTournaments(){
+    var el = document.getElementById('home-tournaments');
+    var list = tournaments.filter(function(x){ return x.status !== 'past'; });
+    if (!list.length) list = tournaments.slice();
+    list = list.slice(0, 3);
+    if (!list.length){
+      el.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="icon"></div><p>' + esc(t('home.tz.empty','The next tournament will be announced here. Follow our news for dates.')) + '</p></div>';
       return;
     }
-    next[k] = v;
+    el.innerHTML = list.map(function(x){
+      var meta = [];
+      if (x.date) meta.push('<span>' + esc(t('tournament.field.date','Date')) + ' <b>' + esc(x.date) + '</b></span>');
+      if (x.prize) meta.push('<span>' + esc(t('tournament.field.prize','Prize pool')) + ' <b>' + esc(x.prize) + '</b></span>');
+      return '<a class="tz-card" href="/tournament-detail?id=' + encodeURIComponent(x.id) + '">' +
+        (x.coverImage ? '<div class="tz-cover"><img src="' + esc(x.coverImage) + '" alt="" loading="lazy"></div>' : '<div class="tz-cover fallback">' + Z.icons.trophy + '</div>') +
+        '<div class="tz-body"><span class="chip ' + (x.status === 'past' ? '' : 'chip-blue') + '" style="align-self:flex-start">' + esc(x.status === 'past' ? t('tournament.badge.past','Completed') : t('tournament.badge.upcoming','Upcoming')) + '</span>' +
+        '<span class="tz-title">' + esc(x.title) + '</span>' +
+        (meta.length ? '<span class="tz-meta">' + meta.join('') + '</span>' : '') + '</div></a>';
+    }).join('');
   }
-  const saveBtn = document.getElementById('socials-modal-save');
-  saveBtn.disabled = true;
-  saveBtn.textContent = t('tournament.form.saving','Saving…');
-  try {
-    const res = await fetch('/api/socials', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', 'x-admin-passcode': getPasscode() },
-      body: JSON.stringify(next),
+  fetch(CFG.api.tournaments).then(function(r){ return r.ok ? r.json() : []; })
+    .then(function(d){ tournaments = Array.isArray(d) ? d : []; renderTournaments(); })
+    .catch(function(){ tournaments = []; renderTournaments(); });
+
+  /* ---------- stats (admin-editable) ---------- */
+  var ADMIN_KEY = 'zenith-admin-passcode';
+  var isAdmin = false;
+  function getPasscode(){ return sessionStorage.getItem(ADMIN_KEY) || ''; }
+  var homeStats = { tournaments:'2+', diamondSold:'3,000+', players:'700+', rating:'4.9 / 5' };
+  function renderStats(){
+    Object.keys(homeStats).forEach(function(k){ var el = document.getElementById('stat-' + k); if (el) el.textContent = homeStats[k]; });
+    document.querySelectorAll('.stat-edit').forEach(function(b){ b.classList.toggle('show', isAdmin); });
+  }
+  fetch(CFG.api.homeStats).then(function(r){ return r.ok ? r.json() : {}; })
+    .then(function(d){ homeStats = Object.assign({}, homeStats, d || {}); renderStats(); })
+    .catch(renderStats);
+
+  /* ---------- admin unlock: tap the logo five times ---------- */
+  var adminToggle = document.getElementById('admin-toggle');
+  var adminLabel = document.getElementById('admin-toggle-label');
+  var adminModal = document.getElementById('admin-modal');
+  var adminInput = document.getElementById('admin-passcode-input');
+  var adminErr = document.getElementById('admin-modal-err');
+  function verifyPasscode(pass){
+    return fetch(CFG.api.verifyAdmin, { method:'POST', headers:{ 'Content-Type':'application/json', 'x-admin-passcode': pass }, body:'{}' })
+      .then(function(r){ return r.json(); }).then(function(d){ return !!d.ok; }).catch(function(){ return false; });
+  }
+  function setAdminUI(){
+    document.dispatchEvent(new CustomEvent('zenith:admin', { detail: { on: isAdmin } }));
+    adminToggle.classList.toggle('on', isAdmin);
+    adminLabel.textContent = isAdmin ? t('tournament.admin.unlocked','Admin mode') : t('tournament.admin.locked','Admin');
+  }
+  var brandClicks = 0, brandTimer = null, brand = document.getElementById('brand-link');
+  brand.addEventListener('click', function(e){
+    e.preventDefault(); brandClicks++; clearTimeout(brandTimer);
+    if (brandClicks >= 5){ brandClicks = 0; adminToggle.click(); return; }
+    brandTimer = setTimeout(function(){ var c = brandClicks; brandClicks = 0; if (c < 5) location.href = brand.href; }, 450);
+  });
+  adminToggle.addEventListener('click', function(){
+    if (isAdmin){ isAdmin = false; sessionStorage.removeItem(ADMIN_KEY); setAdminUI(); renderStats(); return; }
+    adminErr.classList.remove('show'); adminInput.value = ''; adminModal.classList.add('show'); adminInput.focus();
+  });
+  document.getElementById('admin-modal-cancel').addEventListener('click', function(){ adminModal.classList.remove('show'); });
+  document.getElementById('admin-modal-submit').addEventListener('click', function(){
+    var pass = adminInput.value;
+    verifyPasscode(pass).then(function(ok){
+      if (!ok){ adminErr.classList.add('show'); return; }
+      sessionStorage.setItem(ADMIN_KEY, pass); isAdmin = true; adminModal.classList.remove('show'); setAdminUI(); renderStats();
     });
-    if (!res.ok) throw new Error('save failed');
-    socials = await res.json();
-    renderSocials();
-    document.getElementById('socials-modal').classList.remove('show');
-  } catch (e) {
-    err.textContent = t('home.admin.error.save','Could not save. Please try again.');
-    err.classList.add('show');
-  } finally {
-    saveBtn.disabled = false;
-    saveBtn.textContent = t('tournament.form.save','Save');
-  }
-});
+  });
+  adminInput.addEventListener('keydown', function(e){ if (e.key === 'Enter') document.getElementById('admin-modal-submit').click(); });
+  if (getPasscode()) verifyPasscode(getPasscode()).then(function(ok){
+    if (ok) isAdmin = true; else sessionStorage.removeItem(ADMIN_KEY);
+    setAdminUI(); renderStats();
+  });
 
-/* ---- admin unlock (shared pattern with other pages) ---- */
-const adminToggle = document.getElementById('admin-toggle');
-
-// Admin login is intentionally not advertised in the UI — tap the logo 5
-// times quickly to reveal the passcode prompt. A single click still
-// behaves as a normal link to Home (slightly delayed so we can tell it
-// apart from the start of a 5-click sequence).
-let brandClicks = 0, brandClickTimer = null;
-const brandLink = document.getElementById('brand-link');
-brandLink.addEventListener('click', (e) => {
-  e.preventDefault();
-  brandClicks++;
-  clearTimeout(brandClickTimer);
-  if (brandClicks >= 5) {
-    brandClicks = 0;
-    adminToggle.click();
-    return;
-  }
-  brandClickTimer = setTimeout(() => {
-    const count = brandClicks;
-    brandClicks = 0;
-    if (count < 5) window.location.href = brandLink.href;
-  }, 450);
-});
-
-document.getElementById('mobile-menu-btn').addEventListener('click', () => {
-  document.querySelector('nav').classList.toggle('mobile-open');
-});
-const adminToggleLabel = document.getElementById('admin-toggle-label');
-const adminModal = document.getElementById('admin-modal');
-const adminInput = document.getElementById('admin-passcode-input');
-const adminErr = document.getElementById('admin-modal-err');
-
-async function verifyPasscode(pass){
-  try {
-    const res = await fetch('/api/tournaments/verify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-admin-passcode': pass },
-      body: '{}',
+  var statModal = document.getElementById('stat-modal');
+  var statInput = document.getElementById('stat-value-input');
+  var statErr = document.getElementById('stat-modal-err');
+  var editingKey = null;
+  document.querySelectorAll('.stat-edit').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      editingKey = btn.getAttribute('data-key'); statInput.value = homeStats[editingKey] || '';
+      statErr.classList.remove('show'); statModal.classList.add('show'); statInput.focus();
     });
-    const data = await res.json();
-    return !!data.ok;
-  } catch (e) { return false; }
-}
+  });
+  document.getElementById('stat-modal-cancel').addEventListener('click', function(){ statModal.classList.remove('show'); });
+  document.getElementById('stat-modal-save').addEventListener('click', function(){
+    var value = statInput.value.trim(), saveBtn = this;
+    if (!value){ statErr.textContent = t('home.admin.error.empty','Enter a value.'); statErr.classList.add('show'); return; }
+    saveBtn.disabled = true; saveBtn.textContent = t('tournament.form.saving','Saving…');
+    var next = Object.assign({}, homeStats); next[editingKey] = value;
+    fetch(CFG.api.homeStats, { method:'PUT', headers:{ 'Content-Type':'application/json', 'x-admin-passcode': getPasscode() }, body: JSON.stringify(next) })
+      .then(function(r){ if (!r.ok) throw new Error(); return r.json(); })
+      .then(function(d){ homeStats = d; renderStats(); statModal.classList.remove('show'); })
+      .catch(function(){ statErr.textContent = t('home.admin.error.save','Could not save. Please try again.'); statErr.classList.add('show'); })
+      .then(function(){ saveBtn.disabled = false; saveBtn.textContent = t('tournament.form.save','Save'); });
+  });
 
-function setAdminUI(){
-  adminToggle.classList.toggle('on', isAdmin);
-  adminToggleLabel.textContent = isAdmin ? t('tournament.admin.unlocked','Admin mode') : t('tournament.admin.locked','Admin');
-  adminToggleLabel.setAttribute('data-i18n', isAdmin ? 'tournament.admin.unlocked' : 'tournament.admin.locked');
-  const adsBtn = document.getElementById('ads-manage-btn');
-  if (adsBtn) adsBtn.classList.toggle('show', isAdmin);
-  // Keeps the social-rail pencil in step with every admin lock/unlock —
-  // this runs on toggle, on stored-passcode restore and on language change.
-  renderSocials();
-}
-
-adminToggle.addEventListener('click', async () => {
-  if (isAdmin) {
-    isAdmin = false;
-    sessionStorage.removeItem(ADMIN_KEY);
-    setAdminUI();
-    renderStats();
-    return;
-  }
-  adminErr.classList.remove('show');
-  adminInput.value = '';
-  adminModal.classList.add('show');
-  adminInput.focus();
-});
-document.getElementById('admin-modal-cancel').addEventListener('click', () => adminModal.classList.remove('show'));
-document.getElementById('admin-modal-submit').addEventListener('click', async () => {
-  const ok = await verifyPasscode(adminInput.value);
-  if (!ok) { adminErr.classList.add('show'); return; }
-  sessionStorage.setItem(ADMIN_KEY, adminInput.value);
-  isAdmin = true;
-  adminModal.classList.remove('show');
-  setAdminUI();
-  renderStats();
-});
-adminInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('admin-modal-submit').click(); });
-
-(async () => {
-  const stored = getPasscode();
-  if (stored) {
-    const ok = await verifyPasscode(stored);
-    if (ok) { isAdmin = true; } else { sessionStorage.removeItem(ADMIN_KEY); }
-    setAdminUI();
-    renderStats();
-  }
+  window.ZenithI18n.onLangChange = function(){ setAdminUI(); renderPacks(); renderTournaments(); renderStats(); renderAccount(); renderRecent(); };
 })();
-
-/* ---- edit stat modal ---- */
-const statModal = document.getElementById('stat-modal');
-const statValueInput = document.getElementById('stat-value-input');
-const statModalErr = document.getElementById('stat-modal-err');
-let editingStatKey = null;
-
-document.querySelectorAll('.stat-edit').forEach(btn => {
-  btn.addEventListener('click', () => {
-    editingStatKey = btn.dataset.key;
-    statValueInput.value = homeStats[editingStatKey] || '';
-    statModalErr.classList.remove('show');
-    statModal.classList.add('show');
-    statValueInput.focus();
-  });
-});
-document.getElementById('stat-modal-cancel').addEventListener('click', () => statModal.classList.remove('show'));
-document.getElementById('stat-modal-save').addEventListener('click', async () => {
-  const value = statValueInput.value.trim();
-  if (!value) {
-    statModalErr.textContent = t('home.admin.error.save','Could not save. Please try again.');
-    statModalErr.classList.add('show');
-    return;
-  }
-  const saveBtn = document.getElementById('stat-modal-save');
-  saveBtn.disabled = true;
-  saveBtn.textContent = t('tournament.form.saving','Saving…');
-  const next = { ...homeStats, [editingStatKey]: value };
-  try {
-    const res = await fetch('/api/home-stats', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', 'x-admin-passcode': getPasscode() },
-      body: JSON.stringify(next),
-    });
-    if (!res.ok) throw new Error('save failed');
-    homeStats = await res.json();
-    renderStats();
-    statModal.classList.remove('show');
-  } catch (e) {
-    statModalErr.textContent = t('home.admin.error.save','Could not save. Please try again.');
-    statModalErr.classList.add('show');
-  } finally {
-    saveBtn.disabled = false;
-    saveBtn.textContent = t('tournament.form.save','Save');
-  }
-});
-
-/* ================= Ads =================
-   One admin-managed list (/api/ads) feeds three home-page surfaces:
-     - desktop: a sticky sidebar widget beside the hero that rotates every
-       5s between a single card and a stacked pair
-     - mobile: an in-flow card between the hero buttons and the stats, plus
-       a persistent sticky bottom banner (same rotation, synced)
-     - mobile: a full-screen interstitial shown once per visit (sessionStorage)
-   All text fields are escaped on render; ctaLink is already restricted to
-   http(s)/relative paths server-side (see adsDb.js), never javascript:. */
-function escapeHtml(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-
-// Ads can be either a static image/GIF or a short muted autoplay video —
-// which one a given `media` data: URL is gets read straight off its own
-// "data:video/..." vs "data:image/..." prefix (see adsDb.js), so there's
-// no separate mediaType field to keep in sync anywhere this is rendered.
-function isVideoMedia(media){ return /^data:video\//.test(String(media || '')); }
-function adMediaTagHtml(media, cls){
-  return isVideoMedia(media)
-    ? `<video class="${cls}" src="${media}" muted loop autoplay playsinline></video>`
-    : `<img class="${cls}" src="${media}" alt="">`;
-}
-
-const AD_ROTATE_MS = 5000;
-const AD_TRANSITIONS = ['fade','slide','zoom','flip'];
-let allAds = [];
-let desktopIndex = 0, mobileCursor = 0;
-let desktopTimer = null, mobileTimer = null;
-const AD_INTERSTITIAL_SEEN_KEY = 'zenith-ad-interstitial-seen'; // sessionStorage: once per visit
-
-// 'popup' is a separate lane from 'mobile': an ad only shows in the
-// once-per-visit popup if it's tagged 'popup' specifically, so admins can
-// pick a dedicated "welcome" creative there without it also crowding the
-// in-flow card / sticky-bottom banner rotation. 'both' still only ever
-// means desktop + mobile — it never implicitly includes popup.
-function adsFor(placement){
-  return allAds.filter(a => {
-    if (!a.active) return false;
-    if (a.placement === placement) return true;
-    return placement !== 'popup' && a.placement === 'both';
-  });
-}
-function pickTransition(ad){
-  if (!ad) return 'fade';
-  if (ad.transition === 'random') return AD_TRANSITIONS[Math.floor(Math.random() * AD_TRANSITIONS.length)];
-  return AD_TRANSITIONS.includes(ad.transition) ? ad.transition : 'fade';
-}
-function playEnterAnim(el, anim){
-  el.classList.remove('ad-anim-fade','ad-anim-slide','ad-anim-zoom','ad-anim-flip');
-  void el.offsetWidth; // force reflow so the animation restarts every rotation
-  el.classList.add('ad-anim-' + anim);
-}
-function adCardHtml(ad, size){
-  const hasLink = !!ad.ctaLink;
-  const openTag = hasLink
-    ? `<a class="ad-card-link" href="${escapeHtml(ad.ctaLink)}" target="_blank" rel="noopener sponsored">`
-    : `<div class="ad-card-link">`;
-  const closeTag = hasLink ? `</a>` : `</div>`;
-  return `
-    <div class="ad-card ${size}">
-      ${openTag}
-        ${adMediaTagHtml(ad.media, 'ad-card-img')}
-        <span class="ad-sponsored-tag">${escapeHtml(t('ads.sponsored','Sponsored'))}</span>
-        <div class="ad-card-overlay${(ad.badge || ad.headline || ad.subtext || ad.ctaText) ? '' : ' bare'}">
-          ${ad.badge ? `<span class="ad-badge">${escapeHtml(ad.badge)}</span>` : ''}
-          ${ad.headline ? `<div class="ad-headline">${escapeHtml(ad.headline)}</div>` : ''}
-          ${ad.subtext ? `<div class="ad-subtext">${escapeHtml(ad.subtext)}</div>` : ''}
-          ${ad.ctaText ? `<span class="ad-cta">${escapeHtml(ad.ctaText)}</span>` : ''}
-        </div>
-      ${closeTag}
-    </div>`;
-}
-
-/* ---- desktop: full-width carousel — one ad per slide, looping, with
-   arrow + dot navigation on top of the existing autoplay rotation ---- */
-// Keeps the ad box's height pinned to hero-text's actual rendered height
-// (eyebrow top to stats bottom) via an explicit inline px value — more
-// reliable across browsers than CSS align-items:stretch on a sticky flex
-// item, which Safari doesn't always resolve percentage-height children
-// against. Re-run on resize and whenever hero-text's own size changes
-// (language switch, stat edits, font swap, etc. — anything that could
-// change how many lines the heading/description wrap to).
-function syncAdHeight(){
-  const text = document.querySelector('.hero-text');
-  const widget = document.getElementById('hero-ad');
-  if (!text || !widget) return;
-  // A cap, not a forced height — the card now auto-sizes to whatever the
-  // uploaded image's own proportions are. This just stops an unusually
-  // tall creative from making the sidebar taller than the heading column.
-  if (window.innerWidth < 981) { widget.style.maxHeight = ''; return; }
-  widget.style.maxHeight = text.offsetHeight + 'px';
-}
-(function initAdHeightSync(){
-  const text = document.querySelector('.hero-text');
-  if (text && window.ResizeObserver) new ResizeObserver(syncAdHeight).observe(text);
-  window.addEventListener('resize', syncAdHeight);
-})();
-
-function renderDesktopAd(){
-  const widget = document.getElementById('hero-ad');
-  const slot = document.getElementById('ad-slot-desktop');
-  const dots = document.getElementById('ad-dots');
-  const ads = adsFor('desktop');
-  if (!ads.length) { widget.classList.remove('has-ads', 'multi'); return; }
-  if (desktopIndex >= ads.length) desktopIndex = 0;
-  if (desktopIndex < 0) desktopIndex = ads.length - 1;
-
-  widget.classList.add('has-ads');
-  widget.classList.toggle('multi', ads.length > 1);
-
-  const ad = ads[desktopIndex];
-  slot.innerHTML = adCardHtml(ad, 'lg');
-  playEnterAnim(slot, pickTransition(ad));
-
-  dots.innerHTML = ads.length > 1
-    ? ads.map((_, i) => `<button type="button" class="${i === desktopIndex ? 'active' : ''}" aria-label="Go to ad ${i + 1}" onclick="goToDesktopAd(${i})"></button>`).join('')
-    : '';
-  syncAdHeight();
-}
-function restartDesktopTimer(){
-  clearInterval(desktopTimer);
-  if (adsFor('desktop').length > 1) desktopTimer = setInterval(() => { desktopIndex++; renderDesktopAd(); }, AD_ROTATE_MS);
-}
-function startDesktopRotation(){
-  desktopIndex = 0;
-  renderDesktopAd();
-  restartDesktopTimer();
-}
-// Manual navigation restarts the autoplay clock so a click isn't immediately
-// undone by a rotation that was already halfway through its interval.
-window.goToDesktopAd = function(i){
-  desktopIndex = i;
-  renderDesktopAd();
-  restartDesktopTimer();
-};
-document.getElementById('ad-nav-prev').addEventListener('click', () => {
-  const ads = adsFor('desktop');
-  if (!ads.length) return;
-  desktopIndex = (desktopIndex - 1 + ads.length) % ads.length;
-  renderDesktopAd();
-  restartDesktopTimer();
-});
-document.getElementById('ad-nav-next').addEventListener('click', () => {
-  const ads = adsFor('desktop');
-  if (!ads.length) return;
-  desktopIndex = (desktopIndex + 1) % ads.length;
-  renderDesktopAd();
-  restartDesktopTimer();
-});
-
-/* ---- mobile: in-flow card ---- */
-function nextMobileAd(){
-  const ads = adsFor('mobile');
-  if (!ads.length) return null;
-  const ad = ads[mobileCursor % ads.length];
-  mobileCursor++;
-  return ad;
-}
-function renderMobileAdFrame(){
-  const cardWrap = document.getElementById('mobile-ad-card');
-  const ads = adsFor('mobile');
-  if (!ads.length) { cardWrap.classList.remove('has-ads'); return; }
-  const ad = nextMobileAd();
-  const anim = pickTransition(ad);
-
-  cardWrap.classList.add('has-ads');
-  const cardSlot = document.getElementById('ad-slot-mobile');
-  cardSlot.innerHTML = adCardHtml(ad, 'lg');
-  playEnterAnim(cardSlot, anim);
-}
-function startMobileRotation(){
-  clearInterval(mobileTimer);
-  mobileCursor = 0;
-  renderMobileAdFrame();
-  if (adsFor('mobile').length > 1) mobileTimer = setInterval(renderMobileAdFrame, AD_ROTATE_MS);
-}
-
-/* ---- mobile: once-per-visit interstitial ---- */
-function maybeShowInterstitial(){
-  if (sessionStorage.getItem(AD_INTERSTITIAL_SEEN_KEY) === '1') return;
-  // Prefer an ad tagged specifically "Pop Up only"; fall back to whatever
-  // mobile ad would otherwise show so existing setups without a dedicated
-  // popup creative don't just lose the popup entirely.
-  const ad = adsFor('popup')[0] || adsFor('mobile')[0];
-  if (!ad) return;
-  setTimeout(() => {
-    sessionStorage.setItem(AD_INTERSTITIAL_SEEN_KEY, '1');
-    document.getElementById('ad-slot-interstitial').innerHTML = adCardHtml(ad, 'lg');
-    document.getElementById('ad-interstitial-overlay').classList.add('show');
-  }, 2500);
-}
-function closeInterstitial(){ document.getElementById('ad-interstitial-overlay').classList.remove('show'); }
-document.getElementById('ad-interstitial-close').addEventListener('click', closeInterstitial);
-document.getElementById('ad-interstitial-overlay').addEventListener('click', (e) => {
-  if (e.target.id === 'ad-interstitial-overlay') closeInterstitial();
-});
-
-async function loadAds(){
-  try {
-    const res = await fetch('/api/ads');
-    allAds = await res.json();
-    if (!Array.isArray(allAds)) allAds = [];
-  } catch (e) { allAds = []; }
-  startDesktopRotation();
-  startMobileRotation();
-  maybeShowInterstitial();
-}
-loadAds();
-
-/* ---- admin: Manage Ads panel ---- */
-const adsModal = document.getElementById('ads-modal');
-const adFormModal = document.getElementById('ad-form-modal');
-const adFormErr = document.getElementById('ad-form-err');
-let editingAdId = null;
-let adMediaData = '';
-
-function renderAdsList(){
-  const list = document.getElementById('ads-list');
-  const empty = document.getElementById('ads-empty');
-  if (!allAds.length) { list.innerHTML = ''; empty.style.display = 'block'; return; }
-  empty.style.display = 'none';
-  list.innerHTML = allAds.map((ad) => `
-    <div class="ads-row ${ad.active ? '' : 'inactive'}">
-      ${adMediaTagHtml(ad.media, '')}
-      <div class="meta">
-        <div class="h">${escapeHtml(ad.headline || '(no headline)')}</div>
-        <div class="s">${escapeHtml(ad.placement)} · ${escapeHtml(ad.transition)} · ${ad.active ? t('ads.manage.active','active') : t('ads.manage.inactive','inactive')}</div>
-      </div>
-      <div class="row-actions">
-        <button type="button" title="${escapeHtml(t('ads.manage.toggle','Toggle active'))}" onclick="toggleAdActive('${ad.id}')">${ad.active ? '🙈' : '👁'}</button>
-        <button type="button" title="${escapeHtml(t('ads.manage.edit','Edit'))}" onclick="editAd('${ad.id}')">✏️</button>
-        <button type="button" class="del" title="${escapeHtml(t('reg.delete','Delete'))}" onclick="deleteAd('${ad.id}')">🗑</button>
-      </div>
-    </div>`).join('');
-}
-
-async function saveAdsList(nextAds){
-  const res = await fetch('/api/ads', {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', 'x-admin-passcode': getPasscode() },
-    body: JSON.stringify({ ads: nextAds }),
-  });
-  if (!res.ok) return false;
-  allAds = await res.json();
-  return true;
-}
-
-window.toggleAdActive = async function(id){
-  const next = allAds.map(a => a.id === id ? { ...a, active: !a.active } : a);
-  const ok = await saveAdsList(next);
-  if (ok) { renderAdsList(); startDesktopRotation(); startMobileRotation(); }
-};
-window.deleteAd = async function(id){
-  if (!confirm(t('ads.manage.delete_confirm','Delete this ad?'))) return;
-  const next = allAds.filter(a => a.id !== id);
-  const ok = await saveAdsList(next);
-  if (ok) { renderAdsList(); startDesktopRotation(); startMobileRotation(); }
-};
-window.editAd = function(id){
-  const ad = allAds.find(a => a.id === id);
-  if (ad) openAdForm(ad);
-};
-
-document.getElementById('ads-manage-btn').addEventListener('click', () => {
-  renderAdsList();
-  adsModal.classList.add('show');
-});
-document.getElementById('ads-modal-close').addEventListener('click', () => adsModal.classList.remove('show'));
-document.getElementById('ads-add-btn').addEventListener('click', () => openAdForm(null));
-
-function openAdForm(ad){
-  editingAdId = ad ? ad.id : null;
-  adMediaData = ad ? ad.media : '';
-  document.getElementById('ad-form-title').textContent = ad ? t('ads.form.title_edit','Edit ad') : t('ads.form.title_add','Add ad');
-  document.getElementById('ad-f-headline').value = ad ? ad.headline : '';
-  document.getElementById('ad-f-badge').value = ad ? ad.badge : '';
-  document.getElementById('ad-f-subtext').value = ad ? ad.subtext : '';
-  document.getElementById('ad-f-cta-text').value = ad ? ad.ctaText : '';
-  document.getElementById('ad-f-cta-link').value = ad ? ad.ctaLink : '';
-  document.getElementById('ad-f-transition').value = ad ? ad.transition : 'fade';
-  document.getElementById('ad-f-placement').value = ad ? ad.placement : 'both';
-  document.getElementById('ad-f-active').checked = ad ? !!ad.active : true;
-  showAdMediaPreview(adMediaData);
-  adFormErr.classList.remove('show');
-  adFormModal.classList.add('show');
-}
-document.getElementById('ad-form-cancel').addEventListener('click', () => adFormModal.classList.remove('show'));
-
-// Only one of these is ever visible at a time — an <img> for image/GIF
-// creatives, a muted looping <video> for video ones — swapped based on the
-// same data: URL prefix everything else here reads the type from.
-function showAdMediaPreview(media){
-  const imgPreview = document.getElementById('ad-media-preview');
-  const videoPreview = document.getElementById('ad-media-preview-video');
-  if (!media) { imgPreview.style.display = 'none'; videoPreview.style.display = 'none'; videoPreview.removeAttribute('src'); return; }
-  if (isVideoMedia(media)) {
-    imgPreview.style.display = 'none';
-    videoPreview.src = media;
-    videoPreview.style.display = 'block';
-  } else {
-    videoPreview.style.display = 'none';
-    videoPreview.removeAttribute('src');
-    imgPreview.src = media;
-    imgPreview.style.display = 'block';
-  }
-}
-
-document.getElementById('ad-media-upload-btn').addEventListener('click', () => document.getElementById('ad-media-input').click());
-document.getElementById('ad-media-input').addEventListener('change', (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const isImage = /^image\/(png|jpeg|jpg|gif|webp)$/.test(file.type);
-  const isVideo = /^video\/(mp4|webm)$/.test(file.type);
-  if (!isImage && !isVideo) {
-    adFormErr.textContent = t('ads.form.media_badtype', 'Please choose an image (PNG/JPEG/GIF/WEBP) or a video (MP4/WEBM).');
-    adFormErr.classList.add('show');
-    e.target.value = '';
-    return;
-  }
-  const cap = isVideo ? 6 * 1024 * 1024 : 3 * 1024 * 1024;
-  if (file.size > cap) {
-    adFormErr.textContent = isVideo
-      ? t('ads.form.media_toobig_video', 'That video is over 6MB. Compress it or shorten the clip — large videos can fail to save reliably.')
-      : t('ads.form.media_toobig_image', 'That file is over 3MB. Please choose a smaller one, or resize/compress it first.');
-    adFormErr.classList.add('show');
-    e.target.value = '';
-    return;
-  }
-  adFormErr.classList.remove('show');
-  const reader = new FileReader();
-  reader.onload = () => {
-    adMediaData = reader.result;
-    showAdMediaPreview(adMediaData);
-  };
-  reader.readAsDataURL(file);
-});
-
-document.getElementById('ad-form-save').addEventListener('click', async () => {
-  if (!adMediaData) {
-    adFormErr.textContent = t('ads.form.error_need_media','Please choose an image or GIF first.');
-    adFormErr.classList.add('show');
-    return;
-  }
-  const data = {
-    id: editingAdId || undefined,
-    media: adMediaData,
-    headline: document.getElementById('ad-f-headline').value.trim(),
-    badge: document.getElementById('ad-f-badge').value.trim(),
-    subtext: document.getElementById('ad-f-subtext').value.trim(),
-    ctaText: document.getElementById('ad-f-cta-text').value.trim(),
-    ctaLink: document.getElementById('ad-f-cta-link').value.trim(),
-    transition: document.getElementById('ad-f-transition').value,
-    placement: document.getElementById('ad-f-placement').value,
-    active: document.getElementById('ad-f-active').checked,
-  };
-  const btn = document.getElementById('ad-form-save');
-  btn.disabled = true; btn.textContent = t('tournament.form.saving','Saving…');
-  const next = editingAdId
-    ? allAds.map(a => a.id === editingAdId ? { ...a, ...data } : a)
-    : [...allAds, data];
-  const ok = await saveAdsList(next);
-  btn.disabled = false; btn.textContent = t('tournament.form.save','Save');
-  if (ok) {
-    adFormModal.classList.remove('show');
-    renderAdsList();
-    startDesktopRotation();
-    startMobileRotation();
-  } else {
-    adFormErr.textContent = t('tourdetail.error_save','Could not save. Please try again.');
-    adFormErr.classList.add('show');
-  }
-});
-
-window.ZenithI18n = window.ZenithI18n || {};
-const prevOnLangChange = window.ZenithI18n.onLangChange;
-window.ZenithI18n.onLangChange = function(lang, dict){
-  if (prevOnLangChange) prevOnLangChange(lang, dict);
-  setAdminUI();
-  renderStats();
-};
 </script>
+<script>
+/* ===== Sponsored ads + "Follow Zenith" links (both admin-managed) ===== */
+(function(){
+  var Z = window.Zenith, t = Z.t, esc = Z.esc;
+  var ADMIN_KEY = 'zenith-admin-passcode', isAdmin = false;
+  function pass(){ return sessionStorage.getItem(ADMIN_KEY) || ''; }
+  var phoneMq = window.matchMedia('(max-width: 980px)');
 
+  /* ---------- ads ---------- */
+  var ROTATE_MS = 5000, TRANSITIONS = ['fade','slide','zoom','flip'];
+  var SEEN_KEY = 'zenith-ad-interstitial-seen';
+  var allAds = [], index = 0, timer = null, paused = false;
+  function isVideo(m){ return /^data:video\//.test(String(m || '')); }
+  function mediaTag(m, cls){
+    return isVideo(m) ? '<video class="' + cls + '" src="' + m + '" muted loop autoplay playsinline></video>'
+                      : '<img class="' + cls + '" src="' + m + '" alt="">';
+  }
+  /* 'popup' is its own lane; 'both' means desktop + mobile only */
+  function adsFor(place){
+    return allAds.filter(function(a){
+      if (!a.active) return false;
+      if (a.placement === place) return true;
+      return place !== 'popup' && a.placement === 'both';
+    });
+  }
+  function lane(){ return phoneMq.matches ? 'mobile' : 'desktop'; }
+  function pickAnim(ad){
+    if (!ad) return 'fade';
+    if (ad.transition === 'random') return TRANSITIONS[Math.floor(Math.random() * TRANSITIONS.length)];
+    return TRANSITIONS.indexOf(ad.transition) >= 0 ? ad.transition : 'fade';
+  }
+  function adCard(ad){
+    var link = ad.ctaLink || '';
+    var internal = /^\/(?!\/)/.test(link);
+    var open = link ? '<a class="ad-card-link" href="' + esc(link) + '"' + (internal ? '' : ' target="_blank" rel="noopener sponsored"') + '>' : '<div class="ad-card-link">';
+    var bare = !(ad.badge || ad.headline || ad.subtext || ad.ctaText);
+    return '<div class="ad-card">' + open + mediaTag(ad.media, 'ad-card-img') +
+      '<span class="ad-sponsored-tag">' + esc(t('ads.sponsored','Sponsored')) + '</span>' +
+      '<div class="ad-card-overlay' + (bare ? ' bare' : '') + '">' +
+        (ad.badge ? '<span class="ad-badge">' + esc(ad.badge) + '</span>' : '') +
+        (ad.headline ? '<div class="ad-headline">' + esc(ad.headline) + '</div>' : '') +
+        (ad.subtext ? '<div class="ad-subtext">' + esc(ad.subtext) + '</div>' : '') +
+        (ad.ctaText ? '<span class="ad-cta">' + esc(ad.ctaText) + '</span>' : '') +
+      '</div>' + (link ? '</a>' : '</div>') + '</div>';
+  }
+  function renderAd(){
+    var sec = document.getElementById('home-ad'), frame = document.getElementById('ad-frame');
+    var ads = adsFor(lane());
+    sec.hidden = !ads.length && !isAdmin;
+    frame.hidden = !ads.length;
+    if (!ads.length) return;
+    index = (index + ads.length) % ads.length;
+    var slot = document.getElementById('ad-slot');
+    slot.innerHTML = adCard(ads[index]);
+    if (!Z.reduceMotion){
+      slot.classList.remove('ad-anim-fade','ad-anim-slide','ad-anim-zoom','ad-anim-flip');
+      void slot.offsetWidth;
+      slot.classList.add('ad-anim-' + pickAnim(ads[index]));
+    }
+    frame.classList.toggle('multi', ads.length > 1);
+    document.getElementById('ad-dots').innerHTML = ads.length > 1 ? ads.map(function(_, i){
+      return '<button type="button" class="' + (i === index ? 'active' : '') + '" data-i="' + i + '" aria-label="' + (i + 1) + ' / ' + ads.length + '"' + (i === index ? ' aria-current="true"' : '') + '></button>';
+    }).join('') : '';
+  }
+  function restart(){
+    clearInterval(timer);
+    if (Z.reduceMotion || adsFor(lane()).length < 2) return;
+    timer = setInterval(function(){ if (!paused && !document.hidden){ index++; renderAd(); } }, ROTATE_MS);
+  }
+  function go(i){ index = i; renderAd(); restart(); }
+  document.getElementById('ad-prev').addEventListener('click', function(){ go(index - 1); });
+  document.getElementById('ad-next').addEventListener('click', function(){ go(index + 1); });
+  document.getElementById('ad-dots').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-i]'); if (b) go(+b.getAttribute('data-i'));
+  });
+  var frameEl = document.getElementById('ad-frame');
+  ['pointerenter','focusin'].forEach(function(ev){ frameEl.addEventListener(ev, function(){ paused = true; }); });
+  ['pointerleave','focusout'].forEach(function(ev){ frameEl.addEventListener(ev, function(){ paused = false; }); });
+  var onLane = function(){ index = 0; renderAd(); restart(); };
+  if (phoneMq.addEventListener) phoneMq.addEventListener('change', onLane); else phoneMq.addListener(onLane);
+
+  /* once-per-visit pop-up: a 'popup' ad, else the first mobile ad */
+  var pop = document.getElementById('ad-pop'), popReturn = null;
+  function closePop(){ pop.hidden = true; document.body.classList.remove('pop-open'); if (popReturn && popReturn.focus) popReturn.focus(); }
+  function maybePop(){
+    try { if (sessionStorage.getItem(SEEN_KEY) === '1') return; } catch(e){ return; }
+    var ad = adsFor('popup')[0] || adsFor('mobile')[0];
+    if (!ad) return;
+    setTimeout(function(){
+      try { sessionStorage.setItem(SEEN_KEY, '1'); } catch(e){}
+      document.getElementById('ad-pop-slot').innerHTML = adCard(ad);
+      popReturn = document.activeElement;
+      pop.hidden = false; document.body.classList.add('pop-open');
+      document.getElementById('ad-pop-close').focus();
+    }, 2500);
+  }
+  document.getElementById('ad-pop-close').addEventListener('click', closePop);
+  pop.addEventListener('click', function(e){ if (e.target === pop) closePop(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !pop.hidden) closePop(); });
+
+  function loadAds(){
+    fetch('/api/ads').then(function(r){ return r.ok ? r.json() : []; }).catch(function(){ return []; }).then(function(list){
+      allAds = Array.isArray(list) ? list : [];
+      index = 0; renderAd(); restart(); maybePop();
+    });
+  }
+  loadAds();
+
+  /* ---------- admin: manage ads ---------- */
+  var adsModal = document.getElementById('ads-modal'), formModal = document.getElementById('ad-form-modal');
+  var formErr = document.getElementById('ad-form-err'), editingId = null, mediaData = '';
+  function showErr(el, msg){ el.textContent = msg; el.classList.add('show'); }
+  function renderAdsList(){
+    var list = document.getElementById('ads-list');
+    document.getElementById('ads-empty').hidden = !!allAds.length;
+    list.innerHTML = allAds.map(function(ad){
+      return '<div class="ads-row' + (ad.active ? '' : ' inactive') + '">' + mediaTag(ad.media, '') +
+        '<div class="meta"><div class="h">' + esc(ad.headline || '(no headline)') + '</div>' +
+        '<div class="s">' + esc(ad.placement) + ' · ' + esc(ad.transition) + ' · ' + esc(ad.active ? t('ads.manage.active','active') : t('ads.manage.inactive','inactive')) + '</div></div>' +
+        '<div class="card-admin-actions show">' +
+          '<button type="button" data-act="toggle" data-id="' + esc(ad.id) + '" title="' + esc(t('ads.manage.toggle','Toggle active')) + '" aria-label="' + esc(t('ads.manage.toggle','Toggle active')) + '">' + (ad.active ? Z.icons.eye : Z.icons.close) + '</button>' +
+          '<button type="button" data-act="edit" data-id="' + esc(ad.id) + '" title="' + esc(t('ads.manage.edit','Edit')) + '" aria-label="' + esc(t('ads.manage.edit','Edit')) + '">' + Z.icons.edit + '</button>' +
+          '<button type="button" class="del" data-act="del" data-id="' + esc(ad.id) + '" title="' + esc(t('reg.delete','Delete')) + '" aria-label="' + esc(t('reg.delete','Delete')) + '">' + Z.icons.trash + '</button>' +
+        '</div></div>';
+    }).join('');
+  }
+  function saveAds(next){
+    return fetch('/api/ads', { method:'PUT', headers:{ 'Content-Type':'application/json', 'x-admin-passcode': pass() }, body: JSON.stringify({ ads: next }) })
+      .then(function(r){ if (!r.ok) return false; return r.json().then(function(d){ allAds = d; return true; }); })
+      .catch(function(){ return false; });
+  }
+  function refresh(){ renderAdsList(); index = 0; renderAd(); restart(); }
+  document.getElementById('ads-list').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-act]'); if (!b) return;
+    var id = b.getAttribute('data-id'), act = b.getAttribute('data-act');
+    if (act === 'edit'){ var ad = allAds.find(function(a){ return a.id === id; }); if (ad) openForm(ad); return; }
+    if (act === 'del' && !confirm(t('ads.manage.delete_confirm','Delete this ad?'))) return;
+    var next = act === 'del' ? allAds.filter(function(a){ return a.id !== id; })
+      : allAds.map(function(a){ return a.id === id ? Object.assign({}, a, { active: !a.active }) : a; });
+    saveAds(next).then(function(ok){ if (ok) refresh(); });
+  });
+  document.getElementById('ads-manage-btn').addEventListener('click', function(){ renderAdsList(); adsModal.classList.add('show'); });
+  document.getElementById('ads-modal-close').addEventListener('click', function(){ adsModal.classList.remove('show'); });
+  document.getElementById('ads-add-btn').addEventListener('click', function(){ openForm(null); });
+  function preview(m){
+    var img = document.getElementById('ad-media-preview'), vid = document.getElementById('ad-media-preview-video');
+    img.hidden = true; vid.hidden = true; vid.removeAttribute('src');
+    if (!m) return;
+    if (isVideo(m)){ vid.src = m; vid.hidden = false; } else { img.src = m; img.hidden = false; }
+  }
+  function openForm(ad){
+    editingId = ad ? ad.id : null; mediaData = ad ? ad.media : '';
+    document.getElementById('ad-form-title').textContent = ad ? t('ads.form.title_edit','Edit ad') : t('ads.form.title_add','Add ad');
+    [['headline','headline'],['badge','badge'],['subtext','subtext'],['cta-text','ctaText'],['cta-link','ctaLink']].forEach(function(f){
+      document.getElementById('ad-f-' + f[0]).value = ad ? (ad[f[1]] || '') : '';
+    });
+    document.getElementById('ad-f-transition').value = ad ? ad.transition : 'fade';
+    document.getElementById('ad-f-placement').value = ad ? ad.placement : 'both';
+    document.getElementById('ad-f-active').checked = ad ? !!ad.active : true;
+    preview(mediaData); formErr.classList.remove('show'); formModal.classList.add('show');
+  }
+  document.getElementById('ad-form-cancel').addEventListener('click', function(){ formModal.classList.remove('show'); });
+  document.getElementById('ad-media-upload-btn').addEventListener('click', function(){ document.getElementById('ad-media-input').click(); });
+  document.getElementById('ad-media-input').addEventListener('change', function(e){
+    var file = e.target.files[0]; if (!file) return;
+    var img = /^image\/(png|jpeg|jpg|gif|webp)$/.test(file.type), vid = /^video\/(mp4|webm)$/.test(file.type);
+    if (!img && !vid){ showErr(formErr, t('ads.form.media_badtype','Please choose an image (PNG/JPEG/GIF/WEBP) or a video (MP4/WEBM).')); e.target.value = ''; return; }
+    if (file.size > (vid ? 6 : 3) * 1024 * 1024){
+      showErr(formErr, vid ? t('ads.form.media_toobig_video','That video is over 6MB. Compress it or shorten the clip — large videos can fail to save reliably.')
+                           : t('ads.form.media_toobig_image','That file is over 3MB. Please choose a smaller one, or resize/compress it first.'));
+      e.target.value = ''; return;
+    }
+    formErr.classList.remove('show');
+    var reader = new FileReader();
+    reader.onload = function(){ mediaData = reader.result; preview(mediaData); };
+    reader.readAsDataURL(file);
+  });
+  document.getElementById('ad-form-save').addEventListener('click', function(){
+    if (!mediaData){ showErr(formErr, t('ads.form.error_need_media','Please choose an image or GIF first.')); return; }
+    var data = {
+      id: editingId || undefined, media: mediaData,
+      headline: document.getElementById('ad-f-headline').value.trim(),
+      badge: document.getElementById('ad-f-badge').value.trim(),
+      subtext: document.getElementById('ad-f-subtext').value.trim(),
+      ctaText: document.getElementById('ad-f-cta-text').value.trim(),
+      ctaLink: document.getElementById('ad-f-cta-link').value.trim(),
+      transition: document.getElementById('ad-f-transition').value,
+      placement: document.getElementById('ad-f-placement').value,
+      active: document.getElementById('ad-f-active').checked
+    };
+    var btn = this; btn.disabled = true; btn.textContent = t('tournament.form.saving','Saving…');
+    var next = editingId ? allAds.map(function(a){ return a.id === editingId ? Object.assign({}, a, data) : a; }) : allAds.concat([data]);
+    saveAds(next).then(function(ok){
+      btn.disabled = false; btn.textContent = t('tournament.form.save','Save');
+      if (ok){ formModal.classList.remove('show'); refresh(); }
+      else showErr(formErr, t('tourdetail.error_save','Could not save. Please try again.'));
+    });
+  });
+
+  /* ---------- social links ---------- */
+  var KEYS = ['tiktok','facebook','youtube','telegram'], socials = { tiktok:'', facebook:'', youtube:'', telegram:'' };
+  function renderSocials(){
+    var any = false;
+    KEYS.forEach(function(k){
+      var el = document.getElementById('social-' + k), url = (socials[k] || '').trim();
+      if (url){ el.href = url; el.target = '_blank'; el.rel = 'noopener'; el.hidden = false; any = true; }
+      else { el.removeAttribute('target'); el.removeAttribute('rel'); el.href = '#'; el.hidden = !isAdmin; }
+      el.toggleAttribute('data-empty', !url);
+    });
+    document.getElementById('follow').hidden = !any && !isAdmin;
+    document.getElementById('socials-edit').classList.toggle('show', isAdmin);
+  }
+  fetch('/api/socials').then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; })
+    .then(function(d){ socials = Object.assign(socials, d || {}); renderSocials(); });
+  var sm = document.getElementById('socials-modal');
+  document.getElementById('socials-edit').addEventListener('click', function(){
+    KEYS.forEach(function(k){ document.getElementById('social-input-' + k).value = socials[k] || ''; });
+    document.getElementById('socials-modal-err').classList.remove('show'); sm.classList.add('show');
+  });
+  document.getElementById('socials-modal-cancel').addEventListener('click', function(){ sm.classList.remove('show'); });
+  document.getElementById('socials-modal-save').addEventListener('click', function(){
+    var err = document.getElementById('socials-modal-err'), next = {};
+    for (var i = 0; i < KEYS.length; i++){
+      var k = KEYS[i], v = document.getElementById('social-input-' + k).value.trim();
+      if (v && !/^https?:\/\//i.test(v)) v = 'https://' + v;
+      if (v && !/^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(v)){ showErr(err, t('home.socials.edit.invalid','Please enter a valid link (or leave it empty).')); return; }
+      next[k] = v;
+    }
+    var btn = this; btn.disabled = true; btn.textContent = t('tournament.form.saving','Saving…');
+    fetch('/api/socials', { method:'PUT', headers:{ 'Content-Type':'application/json', 'x-admin-passcode': pass() }, body: JSON.stringify(next) })
+      .then(function(r){ if (!r.ok) throw 0; return r.json(); })
+      .then(function(d){ socials = d; renderSocials(); sm.classList.remove('show'); })
+      .catch(function(){ showErr(err, t('home.admin.error.save','Could not save. Please try again.')); })
+      .then(function(){ btn.disabled = false; btn.textContent = t('tournament.form.save','Save'); });
+  });
+
+  document.addEventListener('zenith:admin', function(e){
+    isAdmin = !!(e.detail && e.detail.on);
+    document.getElementById('ads-manage-btn').classList.toggle('show', isAdmin);
+    renderAd(); renderSocials();
+  });
+  var prev = window.ZenithI18n.onLangChange;
+  window.ZenithI18n.onLangChange = function(){ if (prev) prev.apply(this, arguments); renderAd(); };
+})();
+</script>
 </body>
 </html>
