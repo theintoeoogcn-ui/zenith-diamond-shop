@@ -26,6 +26,9 @@ const { hydrate, sync } = require('./persistentStore');
 const CHANNEL = (process.env.TELEGRAM_NEWS_CHANNEL || 'WBF_AMATEURCUP').trim().replace(/^@/, '');
 const ENABLED = /^[A-Za-z]\w{3,31}$/.test(CHANNEL) && CHANNEL.toLowerCase() !== 'off';
 const BASE = process.env.TELEGRAM_BASE_URL || 'https://t.me'; // overridden in tests only
+// Old diamond price posts (Jul-Aug 2026) that would mislead customers now.
+// Add more post numbers with TELEGRAM_NEWS_SKIP=123,456
+const SKIP = new Set([48, 58, 138, ...(process.env.TELEGRAM_NEWS_SKIP || '').split(',').map(Number).filter(Boolean)]);
 const CHECK_EVERY_MS = 5 * 60 * 1000;
 // Leave very fresh posts for the next check: an album may still be uploading,
 // and typos tend to be fixed in the first minute.
@@ -134,7 +137,7 @@ async function fetchPage(before) {
 
 // Service notices ("channel photo updated") and polls have nothing to show.
 function toNews(p) {
-  if (p.service || (!p.text && !p.media.length) || !p.date) return null;
+  if (p.service || SKIP.has(p.id) || (!p.text && !p.media.length) || !p.date) return null;
   const { title, body } = splitTitle(p.text);
   const kinds = p.media.map((m) => m.kind);
   const youtube = !kinds.length && (p.text.match(/https?:\/\/(?:www\.|m\.)?(?:youtu\.be\/|youtube\.com\/(?:live\/|watch\?v=|shorts\/|embed\/))([\w-]{6,15})/) || [])[1];

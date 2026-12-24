@@ -107,18 +107,27 @@ function getNewsTelegram(id) {
   return item && item.tg && item.tg.media.length ? item.tg : null;
 }
 
+// The YouTube videos a post shows or links to.
+const YOUTUBE_RE = /(?:youtu\.be\/|youtube\.com\/(?:live\/|watch\?v=|shorts\/|embed\/))([\w-]{6,15})/g;
+function youtubeIds(n) {
+  return [...[n.media, n.link, n.title, n.body].filter((s) => typeof s === 'string' && !s.startsWith('data:')).join('\n').matchAll(YOUTUBE_RE)].map((m) => m[1]);
+}
+
 // Adds posts copied from the Telegram channel, and refreshes copies whose
 // original was edited there. A copy the admin has edited here is left alone.
 function importTelegram(fresh, known) {
   const list = readAll();
   const byTg = new Map(list.filter((n) => n.tg).map((n) => [n.tg.id, n]));
+  const byHand = list.filter((n) => !n.tg);
+  const handVideos = new Set(byHand.flatMap(youtubeIds));
   let added = 0;
   let updated = 0;
   for (const post of fresh) {
     if (byTg.has(post.tg.id)) continue;
-    // Already posted here by hand on the same day.
+    // Already posted here by hand: the same video, or the same title that day.
+    if (youtubeIds(post).some((v) => handVideos.has(v))) continue;
     const day = 24 * 60 * 60 * 1000;
-    if (list.some((n) => !n.tg && n.title === post.title && Math.abs(new Date(n.createdAt) - new Date(post.createdAt)) < day)) continue;
+    if (byHand.some((n) => n.title === post.title && Math.abs(new Date(n.createdAt) - new Date(post.createdAt)) < day)) continue;
     list.push({
       id: 'T-' + post.tg.id,
       ...post,
