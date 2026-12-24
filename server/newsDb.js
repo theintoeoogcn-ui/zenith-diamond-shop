@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { hydrate, sync } = require('./persistentStore');
+const { hydrate, sync, syncSoon } = require('./persistentStore');
 
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'news.json');
@@ -29,10 +29,11 @@ function readAll() {
   }
 }
 
-function writeAll(list) {
+// `soon` is for view counts and reactions — see syncSoon.
+function writeAll(list, soon) {
   ensureFile();
   fs.writeFileSync(DB_FILE, JSON.stringify(list, null, 2), 'utf8');
-  sync(SHEET_KEY, list);
+  if (soon) syncSoon(SHEET_KEY, list); else sync(SHEET_KEY, list);
 }
 
 function generateId(prefix) {
@@ -63,7 +64,15 @@ function normalize(item) {
 // separately from GET /api/news/:id/media, which lets the browser stream
 // them in parallel, lazily, and cache them properly. Video "media" is just
 // a short YouTube/Facebook URL, so that stays inline.
+//
+// Posts copied from Telegram (item.tg) don't hold their photos at all; the
+// browser gets the list of media kinds and asks for each picture by number.
 function stripHeavyMedia(item) {
+  if (item.tg) {
+    const kinds = item.tg.media || [];
+    const own = typeof item.media === 'string' && item.media.startsWith('data:');
+    return { ...item, media: own ? '' : item.media, hasImage: own || kinds.length > 0, tg: { media: kinds } };
+  }
   if (typeof item.media === 'string' && item.media.startsWith('data:')) {
     return { ...item, media: '', hasImage: true };
   }
@@ -89,6 +98,55 @@ function listNews(includeScheduled) {
 function getNewsMedia(id) {
   const item = readAll().find((n) => n.id === id);
   return item && typeof item.media === 'string' ? item.media : '';
+}
+
+// Where a copied Telegram post's pictures come from, or null when the post
+// has none (or the admin replaced them).
+function getNewsTelegram(id) {
+  const item = readAll().find((n) => n.id === id);
+  return item && item.tg && item.tg.media.length ? item.tg : null;
+}
+
+// The YouTube videos a post shows or links to.
+const YOUTUBE_RE = /(?:youtu\.be\/|youtube\.com\/(?:live\/|watch\?v=|shorts\/|embed\/))([\w-]{6,15})/g;
+function youtubeIds(n) {
+  return [...[n.media, n.link, n.title, n.body].filter((s) => typeof s === 'string' && !s.startsWith('data:')).join('\n').matchAll(YOUTUBE_RE)].map((m) => m[1]);
+}
+
+// Adds posts copied from the Telegram channel, and refreshes copies whose
+// original was edited there. A copy the admin has edited here is left alone.
+function importTelegram(fresh, known) {
+  const list = readAll();
+  const byTg = new Map(list.filter((n) => n.tg).map((n) => [n.tg.id, n]));
+  const byHand = list.filter((n) => !n.tg);
+  const handVideos = new Set(byHand.flatMap(youtubeIds));
+  let added = 0;
+  let updated = 0;
+  for (const post of fresh) {
+    if (byTg.has(post.tg.id)) continue;
+    // Already posted here by hand: the same video, or the same title that day.
+    if (youtubeIds(post).some((v) => handVideos.has(v))) continue;
+    const day = 24 * 60 * 60 * 1000;
+    if (byHand.some((n) => n.title === post.title && Math.abs(new Date(n.createdAt) - new Date(post.createdAt)) < day)) continue;
+    list.push({
+      id: 'T-' + post.tg.id,
+      ...post,
+      isLive: false,
+      scheduledAt: '',
+      reactions: emptyReactions(),
+      views: 0,
+      comments: [],
+    });
+    added++;
+  }
+  for (const post of known) {
+    const item = byTg.get(post.tg.id);
+    if (!item || item.tg.edited || item.tg.hash === post.tg.hash) continue;
+    Object.assign(item, { title: post.title, body: post.body, media: post.media, mediaType: post.mediaType, tg: post.tg });
+    updated++;
+  }
+  if (added || updated) writeAll(list);
+  return { added, updated };
 }
 
 function createNews(data) {
@@ -124,12 +182,14 @@ function updateNews(id, patch) {
   if (patch.media !== undefined) {
     clean.media = String(patch.media);
     clean.mediaType = patch.mediaType === 'video' ? 'video' : (clean.media ? 'image' : '');
+    if (clean.tg) clean.tg = { ...clean.tg, media: [] };
   }
+  if (clean.tg) clean.tg = { ...clean.tg, edited: true };
   if (patch.isLive !== undefined) clean.isLive = !!patch.isLive;
   if (patch.scheduledAt !== undefined) clean.scheduledAt = String(patch.scheduledAt || '');
   list[idx] = clean;
   writeAll(list);
-  return list[idx];
+  return stripHeavyMedia(clean);
 }
 
 function deleteNews(id) {
@@ -159,7 +219,7 @@ function reactNews(id, { type, previousType }) {
   }
 
   list[idx] = item;
-  writeAll(list);
+  writeAll(list, true);
   return item;
 }
 
@@ -172,7 +232,7 @@ function viewNews(id) {
   const item = normalize(list[idx]);
   item.views = (item.views || 0) + 1;
   list[idx] = item;
-  writeAll(list);
+  writeAll(list, true);
   return item;
 }
 
@@ -207,5 +267,6 @@ function deleteComment(id, commentId) {
 const ready = hydrate(SHEET_KEY, DB_FILE);
 
 module.exports = {
+  DB_FILE, getNewsTelegram, importTelegram,
   listNews, getNewsMedia, createNews, updateNews, deleteNews, reactNews, addComment, deleteComment, viewNews, ready, REACTION_TYPES,
 };

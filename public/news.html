@@ -157,6 +157,18 @@
 .n-media-link,.n-link{height:38px;padding:0 16px;border:none;background:var(--porcelain);color:var(--ink);}
 .n-link{color:var(--blue);}
 .n-link .zi{width:16px;height:16px;}
+.n-body a{color:var(--blue);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere;}
+.n-title,.n-body{overflow-wrap:anywhere;}
+/* Posts copied from the Telegram channel: albums sit in a two-column grid. */
+.n-album{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 16px;border-radius:var(--r-md);overflow:hidden;}
+.n-album .n-media-photo{margin:0;border-radius:0;aspect-ratio:1;}
+.n-album .n-media-photo .n-media-img{width:100%;height:100%;object-fit:cover;}
+.n-album .n-media-photo:first-child:nth-last-child(odd){grid-column:1/-1;aspect-ratio:16/9;}
+.n-media-photo.is-video::after{content:"";position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;
+  background:rgba(0,0,0,.6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M9 6.5v11l9-5.5z'/%3E%3C/svg%3E") center/34px no-repeat;}
+.n-more{display:block;width:100%;min-height:48px;margin:4px 0 24px;border:none;border-radius:var(--r-md);
+  background:var(--porcelain);color:var(--blue);font:inherit;font-weight:600;cursor:pointer;}
+.n-more:disabled{opacity:.6;}
 .n-actions{gap:2px;padding-top:12px;}
 .n-react-btn,.n-comment-toggle,.n-share-btn{height:38px;padding:0 12px;border-radius:999px;font-size:14px;color:var(--text);display:inline-flex;align-items:center;gap:7px;}
 .n-react-btn:hover,.n-comment-toggle:hover,.n-share-btn:hover{background:var(--porcelain);color:var(--ink);}
@@ -434,11 +446,34 @@ function renderMedia(item){
   // so they stream in lazily and in parallel instead of bloating the feed
   // response (which used to make the page unusable on mobile data).
   const src = '/api/news/' + encodeURIComponent(item.id) + '/media';
+  if (item.tg && !item.media && item.tg.media && item.tg.media.length) return renderTelegramMedia(item, src);
   return `
     <a class="n-media-photo" href="${src}" target="_blank" rel="noopener" title="${escapeHtml(t('news.image.open','Open full image'))}">
       <img class="n-media-img" src="${src}" alt="" loading="lazy" decoding="async">
       <span class="n-media-zoom">⤢ ${escapeHtml(t('news.image.open','Open full image'))}</span>
     </a>`;
+}
+
+// Videos can't be played from here, so their cover opens the Telegram post.
+function renderTelegramMedia(item, src){
+  const cells = item.tg.media.map((kind, i) => {
+    const pic = src + '?i=' + i;
+    const label = kind === 'video' ? t('news.watch.generic','Watch video') : t('news.image.open','Open full image');
+    return `
+    <a class="n-media-photo${kind === 'video' ? ' is-video' : ''}" href="${kind === 'video' && item.link ? escapeHtml(item.link) : pic}" target="_blank" rel="noopener" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}">
+      <img class="n-media-img" src="${pic}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.remove()">
+    </a>`;
+  }).join('');
+  return item.tg.media.length > 1 ? `<div class="n-album">${cells}</div>` : cells;
+}
+
+// Makes web addresses in a post tappable. Runs on already-escaped text.
+function linkify(html){
+  return html.replace(/https?:\/\/(?:(?!&quot;|&#39;|&lt;|&gt;)[^\s<>])+/g, (m) => {
+    const tail = (m.match(/[).,!?။၊]+$/) || [''])[0];
+    const url = tail ? m.slice(0, -tail.length) : m;
+    return `<a href="${url}" target="_blank" rel="noopener">${url}</a>${tail}`;
+  });
 }
 
 function renderComments(item){
@@ -466,7 +501,7 @@ function renderCard(item){
       <button class="edit" title="${t('tournament.card.edit','Edit')}" onclick="openEdit('${item.id}')">${Zenith.icons.edit}</button>
       <button class="del" title="${t('tournament.card.delete','Delete')}" onclick="deletePost('${item.id}')">${Zenith.icons.trash}</button>
     </div>` : '';
-  const linkHtml = item.link ? `<a class="n-link" href="${escapeHtml(item.link)}" target="_blank" rel="noopener">${Zenith.icons.external} ${escapeHtml(t('news.readmore','Open link'))}</a><br>` : '';
+  const linkHtml = item.link ? `<a class="n-link" href="${escapeHtml(item.link)}" target="_blank" rel="noopener">${Zenith.icons.external} ${escapeHtml(item.tg ? t('news.telegram.open','View on Telegram') : t('news.readmore','Open link'))}</a><br>` : '';
   const ytId = item.mediaType === 'video' ? youtubeVideoId(item.media) : null;
   const liveHtml = ytId
     ? `<div class="n-live-badge" id="live-badge-${item.id}" style="display:none;"><span class="dot"></span>${escapeHtml(t('news.live.now','Live now'))}</div>`
@@ -488,7 +523,7 @@ function renderCard(item){
       <div class="n-title">${escapeHtml(item.title)}</div>
       <div class="n-date">${timeAgo(item.createdAt)}</div>
       ${renderMedia(item)}
-      ${item.body ? `<div class="n-body">${escapeHtml(item.body)}</div>` : ''}
+      ${item.body ? `<div class="n-body">${linkify(escapeHtml(item.body))}</div>` : ''}
       ${linkHtml}
       <div class="n-actions">
         <div class="n-react-wrap">
@@ -520,6 +555,7 @@ function renderFeed(){
   const feed = document.getElementById('feed');
   feed.innerHTML = posts.length
     ? posts.map(renderCard).join('')
+      + (total > posts.length ? `<button class="n-more" id="n-more" onclick="loadMore()">${escapeHtml(t('news.more','Show older posts'))}</button>` : '')
     : `<div class="n-empty"><div class="icon">📰</div><p>${t('news.empty','No news posts yet — check back soon.')}</p></div>`;
   document.getElementById('create-btn').classList.toggle('show', isAdmin);
   refreshLiveBadges();
@@ -583,17 +619,39 @@ async function refreshLiveBadges(){
 }
 setInterval(refreshLiveBadges, 45000);
 
-async function loadNews(){
+// The archive is long, so it arrives 20 posts at a time.
+const PAGE = 20;
+let shown = PAGE;     // how many posts to ask for (Infinity = all)
+let total = 0;        // how many exist on the server
+let lastFeed = '';
+// `quiet` (the timed refresh) leaves the page alone when nothing changed, so
+// a half-typed comment isn't wiped, and keeps the old feed if it fails.
+async function loadNews(quiet){
   try {
     const headers = isAdmin ? { 'x-admin-passcode': getPasscode() } : {};
-    const res = await fetch('/api/news', { headers });
-    posts = await res.json();
-  } catch (e) { posts = []; }
+    const res = await fetch('/api/news' + (shown === Infinity ? '' : '?limit=' + shown), { headers });
+    if (!res.ok) throw new Error('feed ' + res.status);
+    const text = await res.text();
+    if (quiet === true && (text === lastFeed || document.activeElement?.closest('.n-comment-form'))) return;
+    posts = JSON.parse(text);
+    lastFeed = text;
+    total = Number(res.headers.get('X-Total-Count')) || posts.length;
+  } catch (e) {
+    if (quiet === true) return;
+    posts = []; total = 0;
+  }
   renderFeed();
 }
+window.loadMore = async function(){
+  document.getElementById('n-more').disabled = true;
+  shown += PAGE;
+  await loadNews(true);
+  const again = document.getElementById('n-more');
+  if (again) again.disabled = false; // still there if the request failed
+};
 // Periodically re-pull the feed so a scheduled post appears on its own once
 // its time arrives, without anyone needing to refresh the page.
-setInterval(loadNews, 60000);
+setInterval(() => loadNews(true), 60000);
 
 window.toggleComments = function(id){
   if (openCommentPanels.has(id)) openCommentPanels.delete(id); else openCommentPanels.add(id);
@@ -718,7 +776,7 @@ window.deletePost = async function(id){
   try {
     const res = await fetch('/api/news/' + id, { method: 'DELETE', headers: { 'x-admin-passcode': getPasscode() } });
     if (!res.ok) throw new Error('delete failed');
-    posts = posts.filter(p => p.id !== id);
+    posts = posts.filter(p => p.id !== id); total--;
     renderFeed();
   } catch (e) {
     alert(t('news.error.delete','Could not delete. Please try again.'));
@@ -989,7 +1047,7 @@ document.getElementById('post-modal-save').addEventListener('click', async () =>
     if (editingId) {
       posts = posts.map(p => p.id === editingId ? saved : p);
     } else {
-      posts.unshift(saved);
+      posts.unshift(saved); total++;
     }
     postModal.classList.remove('show');
     stopScheduleCountdown();
@@ -1011,9 +1069,11 @@ window.ZenithI18n.onLangChange = function(lang, dict){
   renderFeed();
 };
 
-loadNews().then(() => {
+loadNews().then(async () => {
   if (window.location.hash.startsWith('#post-')) {
     const id = window.location.hash.slice(6);
+    // A shared link to an older post: fetch the whole archive to reach it.
+    if (!posts.some(p => p.id === id) && total > posts.length) { shown = Infinity; await loadNews(); }
     const card = document.querySelector(`.n-card[data-id="${CSS.escape(id)}"]`);
     if (card) {
       setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);

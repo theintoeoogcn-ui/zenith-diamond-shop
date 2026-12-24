@@ -24,8 +24,33 @@ async function hydrate(key, dbFile) {
 // (e.g. tournaments, whose data has been lost to this before) should
 // `await` it and check `.ok`.
 function sync(key, data) {
+  cancelPending(key); // this save is newer than anything still waiting
   if (!sheetsStore.ENABLED) return Promise.resolve({ ok: true, skipped: true });
   return sheetsStore.setValue(key, data).catch((e) => ({ ok: false, error: e.message }));
 }
 
-module.exports = { hydrate, sync };
+// For tiny, frequent changes (a view count, a reaction). Each save rewrites
+// the whole list in Sheets, so saving on every view would burn through the
+// Sheets write quota once News holds hundreds of posts. Changes made within
+// a few seconds of each other go up as one save.
+const pending = new Map(); // key -> { timer, data }
+const SOON_MS = 5000;
+function cancelPending(key) {
+  const p = pending.get(key);
+  if (p) { clearTimeout(p.timer); pending.delete(key); }
+}
+function syncSoon(key, data) {
+  if (!sheetsStore.ENABLED) return;
+  const p = pending.get(key);
+  if (p) { p.data = data; return; }
+  const entry = { data };
+  entry.timer = setTimeout(() => sync(key, entry.data), SOON_MS);
+  pending.set(key, entry);
+}
+
+// Render sends SIGTERM before replacing the server — save what's waiting.
+process.once('SIGTERM', () => {
+  Promise.all([...pending].map(([key, p]) => sync(key, p.data))).finally(() => process.exit(0));
+});
+
+module.exports = { hydrate, sync, syncSoon };
