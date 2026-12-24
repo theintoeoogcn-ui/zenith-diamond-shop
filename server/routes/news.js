@@ -13,16 +13,37 @@ function isAdmin(req) {
   return !!ADMIN_PASSCODE && supplied === ADMIN_PASSCODE;
 }
 
+// Telegram copies: tell the page which videos it can play itself. The
+// `play` list has seconds per media item, 0 where there's nothing to play.
+function addPlayable(n) {
+  if (n.tg) n.tg = { media: n.tg.media, play: n.tg.media.map((k, i) => (telegramNews.playable(n.tg, i) ? n.tg.video[i].s || 1 : 0)) };
+  return n;
+}
+
 // Public — anyone can read the news feed. Admins (passcode verified) also
 // see posts still scheduled for the future so they can manage them ahead
 // of time; everyone else only sees what's actually published.
 router.get('/', (req, res) => {
-  const list = listNews(isAdmin(req));
+  let list = listNews(isAdmin(req));
+  list.forEach(addPlayable);
+  // ?videos=1: only posts with a playable video, for the video player.
+  if (req.query.videos) list = list.filter((n) => n.tg && n.tg.play.some(Boolean));
   // ?limit=20 sends only the newest 20, so phones on mobile data don't have
   // to download the full archive; X-Total-Count says how many there are.
   const limit = parseInt(req.query.limit, 10);
   res.set('X-Total-Count', String(list.length));
   res.json(limit > 0 ? list.slice(0, limit) : list);
+});
+
+// Public — streams one of a post's Telegram videos (supports seeking).
+router.get('/:id/video', async (req, res) => {
+  const tg = getNewsTelegram(req.params.id);
+  try {
+    if (!tg || !(await telegramNews.sendVideo(tg, req.query.i, req, res))) res.status(404).end();
+  } catch (e) {
+    console.error(`[telegram video] ${req.params.id}:`, e.message);
+    if (res.headersSent) res.destroy(); else res.status(502).set('Cache-Control', 'no-store').end();
+  }
 });
 
 // Public — serves one post's uploaded photo as real binary image bytes.
@@ -70,7 +91,7 @@ router.put('/:id', (req, res) => {
   if (!isAdmin(req)) return res.status(401).json({ error: 'Invalid admin passcode.' });
   const item = updateNews(req.params.id, req.body || {});
   if (!item) return res.status(404).json({ error: 'Post not found.' });
-  res.json(item);
+  res.json(addPlayable(item));
 });
 
 router.delete('/:id', (req, res) => {

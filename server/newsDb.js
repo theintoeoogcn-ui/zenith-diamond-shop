@@ -71,7 +71,7 @@ function stripHeavyMedia(item) {
   if (item.tg) {
     const kinds = item.tg.media || [];
     const own = typeof item.media === 'string' && item.media.startsWith('data:');
-    return { ...item, media: own ? '' : item.media, hasImage: own || kinds.length > 0, tg: { media: kinds } };
+    return { ...item, media: own ? '' : item.media, hasImage: own || kinds.length > 0, tg: { media: kinds, video: item.tg.video || [] } };
   }
   if (typeof item.media === 'string' && item.media.startsWith('data:')) {
     return { ...item, media: '', hasImage: true };
@@ -141,7 +141,13 @@ function importTelegram(fresh, known) {
   }
   for (const post of known) {
     const item = byTg.get(post.tg.id);
-    if (!item || item.tg.edited || item.tg.hash === post.tg.hash) continue;
+    if (!item || item.tg.hash === post.tg.hash) continue;
+    if (item.tg.edited) {
+      // Keep the admin's version, but let its video play.
+      const had = JSON.stringify(item.tg.video);
+      if (item.tg.media.length && had !== JSON.stringify(post.tg.video)) { item.tg.video = post.tg.video; updated++; }
+      continue;
+    }
     Object.assign(item, { title: post.title, body: post.body, media: post.media, mediaType: post.mediaType, tg: post.tg });
     updated++;
   }
@@ -182,7 +188,7 @@ function updateNews(id, patch) {
   if (patch.media !== undefined) {
     clean.media = String(patch.media);
     clean.mediaType = patch.mediaType === 'video' ? 'video' : (clean.media ? 'image' : '');
-    if (clean.tg) clean.tg = { ...clean.tg, media: [] };
+    if (clean.tg) clean.tg = { ...clean.tg, media: [], video: [] };
   }
   if (clean.tg) clean.tg = { ...clean.tg, edited: true };
   if (patch.isLive !== undefined) clean.isLive = !!patch.isLive;
