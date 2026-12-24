@@ -21,6 +21,7 @@ const crypto = require('crypto');
 const newsDb = require('./newsDb');
 const sheetsStore = require('./sheetsStore');
 const { hydrate, sync } = require('./persistentStore');
+const telegramVideo = require('./telegramVideo');
 
 // Set TELEGRAM_NEWS_CHANNEL=off to stop importing.
 const CHANNEL = (process.env.TELEGRAM_NEWS_CHANNEL || 'WBF_AMATEURCUP').trim().replace(/^@/, '');
@@ -41,7 +42,9 @@ const STATE_FILE = path.join(DATA_DIR, 'telegram-news.json');
 const STATE_KEY = 'telegram-news';
 const MEDIA_DIR = path.join(DATA_DIR, 'telegram-media');
 
-const status = { enabled: ENABLED, channel: ENABLED ? CHANNEL : '', lastCheck: null, lastId: 0, lastError: '' };
+const status = { enabled: ENABLED, channel: ENABLED ? CHANNEL : '', lastCheck: null, lastId: 0, lastError: '', video: telegramVideo.status };
+// Raise this to re-read the whole channel once when copies need new details.
+const STATE_VERSION = 2;
 
 /* ---------- reading the preview page ---------- */
 
@@ -103,7 +106,19 @@ function parsePage(html) {
       const rest = chunk.slice(textAt.index);
       text = htmlToText(rest.slice(0, rest.indexOf('</div>')));
     }
-    const media = [...chunk.matchAll(MEDIA_RE)].map((x) => ({ kind: x[1] === 'photo_wrap' ? 'photo' : 'video', url: decode(x[2]) }));
+    const found = [...chunk.matchAll(MEDIA_RE)];
+    const media = found.map((x, n) => {
+      const item = { kind: x[1] === 'photo_wrap' ? 'photo' : 'video', url: decode(x[2]) };
+      if (item.kind === 'video') {
+        const after = chunk.slice(x.index, n + 1 < found.length ? found[n + 1].index : undefined);
+        const link = [...chunk.slice(0, x.index).matchAll(/href="[^"]*\/(\d+)(?:\?single)?"/g)].pop();
+        const [m, s] = ((after.match(/message_video_duration[^>]*>(\d+:\d+)</) || [])[1] || '0:0').split(':').map(Number);
+        const src = (after.match(/<video\b[^>]*\bsrc="([^"]+)"/) || [])[1];
+        // Large videos come without an address ("Media is too big").
+        Object.assign(item, { mid: link ? Number(link[1]) : id, secs: m * 60 + s, src: src ? decode(src) : '' });
+      }
+      return item;
+    });
     const date = (chunk.match(/<time datetime="([^"]+)"/) || [])[1];
     return {
       id,
@@ -150,16 +165,21 @@ function toNews(p) {
     createdAt: p.date,
     tg: { id: p.id, last: p.last, media: kinds },
   };
-  news.tg.hash = crypto.createHash('sha1').update(JSON.stringify([news.title, news.body, kinds])).digest('hex').slice(0, 12);
+  // m = its own Telegram message number, s = seconds, open = small enough to
+  // be on the public page. One entry per media item, null for photos.
+  if (kinds.includes('video')) {
+    news.tg.video = p.media.map((m) => (m.kind === 'video' ? { m: m.mid, s: m.secs, open: !!m.src } : null));
+  }
+  news.tg.hash = crypto.createHash('sha1').update(JSON.stringify([news.title, news.body, kinds, news.tg.video])).digest('hex').slice(0, 12);
   return news;
 }
 
 function readState() {
   try {
     const s = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
-    return s.channel === CHANNEL ? s : { channel: CHANNEL, lastId: 0 };
+    return s.channel === CHANNEL ? s : { channel: CHANNEL, lastId: 0, v: STATE_VERSION };
   } catch (e) {
-    return { channel: CHANNEL, lastId: 0 };
+    return { channel: CHANNEL, lastId: 0, v: STATE_VERSION };
   }
 }
 function writeState(state) {
@@ -178,6 +198,7 @@ async function check() {
   }
 
   const state = readState();
+  const reread = state.v !== STATE_VERSION;
   const found = [];
   let before = 0;
   for (let n = 0; n < MAX_PAGES; n++) {
@@ -188,7 +209,7 @@ async function check() {
     }
     found.push(...page.posts);
     const oldest = Math.min(...page.posts.map((p) => p.id));
-    if (oldest <= state.lastId || !page.before || (before && page.before >= before)) break;
+    if ((!reread && oldest <= state.lastId) || !page.before || (before && page.before >= before)) break;
     before = page.before;
     await new Promise((r) => setTimeout(r, 500));
   }
@@ -203,7 +224,7 @@ async function check() {
   const known = ready.filter((p) => p.id <= state.lastId).map(toNews).filter(Boolean);
   const result = newsDb.importTelegram(fresh, known);
   const lastId = Math.max(state.lastId, ...ready.map((p) => p.last));
-  if (lastId > state.lastId) await writeState({ channel: CHANNEL, lastId });
+  if (lastId > state.lastId || reread) await writeState({ channel: CHANNEL, lastId, v: STATE_VERSION });
 
   status.lastId = lastId;
   if (result.added || result.updated) console.log(`[telegram news] ${result.added} added, ${result.updated} updated (last post ${lastId})`);
@@ -224,6 +245,7 @@ function checkNow() {
 
 function start() {
   if (!ENABLED) return;
+  telegramVideo.connect(CHANNEL);
   checkNow();
   setInterval(checkNow, CHECK_EVERY_MS).unref();
 }
@@ -234,20 +256,20 @@ function start() {
 const urls = new Map(); // post id -> { at, list }
 const URL_TTL_MS = 30 * 60 * 1000;
 function rememberUrls(p) {
-  if (p.media.length) urls.set(p.id, { at: Date.now(), list: p.media.map((m) => m.url) });
+  if (p.media.length) urls.set(p.id, { at: Date.now(), list: p.media.map((m) => m.url), src: p.media.map((m) => m.src || '') });
 }
 
 const pageLoads = new Map();
-async function urlsFor(tg) {
+async function urlsFor(tg, field = 'list') {
   const known = urls.get(tg.id);
-  if (known && Date.now() - known.at < URL_TTL_MS) return known.list;
+  if (known && Date.now() - known.at < URL_TTL_MS) return known[field];
   // One preview page covers ~20 posts, so neighbours asking at the same
   // moment share a single request.
   const before = Math.ceil((tg.last + 1) / 10) * 10 + 1;
   if (!pageLoads.has(before)) pageLoads.set(before, fetchPage(before).finally(() => pageLoads.delete(before)));
   await pageLoads.get(before);
   const now = urls.get(tg.id);
-  return now && Date.now() - now.at < URL_TTL_MS ? now.list : [];
+  return now && Date.now() - now.at < URL_TTL_MS ? now[field] : [];
 }
 
 function allowedImage(url) {
@@ -302,6 +324,27 @@ async function getMedia(tg, index) {
   return buf ? { buf, type: imageType(buf) } : null;
 }
 
+/* ---------- videos ---------- */
+
+const playable = (tg, i) => !!(ENABLED && tg.video && tg.video[i] && (tg.video[i].open || telegramVideo.largeReady()));
+
+// Streams one video; false when it can't be played here.
+async function sendVideo(tg, index, req, res) {
+  const i = Number(index) || 0;
+  if (!playable(tg, i)) return false;
+  const { m, open } = tg.video[i];
+  const v = { id: m };
+  if (open) {
+    v.resolve = async (fresh) => {
+      if (fresh) urls.delete(tg.id);
+      const url = (await urlsFor(tg, 'src'))[i];
+      return url && allowedImage(url) ? url : '';
+    };
+  }
+  await telegramVideo.send(v, req, res);
+  return true;
+}
+
 const ready = ENABLED ? hydrate(STATE_KEY, STATE_FILE) : Promise.resolve();
 
-module.exports = { start, checkNow, getMedia, parsePage, toNews, status, ready };
+module.exports = { start, checkNow, getMedia, playable, sendVideo, parsePage, toNews, status, ready };
