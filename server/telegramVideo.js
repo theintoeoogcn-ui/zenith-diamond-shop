@@ -19,6 +19,7 @@ const BOT_TOKEN = process.env.BOT_TOKEN || '';
 const CONFIGURED = !!(API_ID && API_HASH && BOT_TOKEN && !BOT_TOKEN.includes('ExampleToken'));
 
 const CHUNK = 512 * 1024;
+const AHEAD = 4; // pieces fetched in advance, so playback doesn't wait on each one
 const CACHE_LIMIT = 700 * 1024 * 1024;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const CACHE_DIR = path.join(DATA_DIR, 'telegram-video');
@@ -151,6 +152,12 @@ async function piece(v, i) {
   return loading.get(file);
 }
 
+function fetchAhead(v, from, last) {
+  for (let i = from; i <= Math.min(last, from + AHEAD - 1); i++) {
+    if (!fs.existsSync(path.join(CACHE_DIR, `${v.id}-${i}`))) piece(v, i).catch(() => {}); // the viewer's own request reports errors
+  }
+}
+
 async function info(v) {
   if (!sizes.has(v.id)) {
     if (v.resolve) {
@@ -194,7 +201,9 @@ async function send(v, req, res) {
 
   let gone = false;
   res.on('close', () => { gone = true; });
-  for (let i = Math.floor(start / CHUNK); i <= Math.floor(end / CHUNK) && !gone; i++) {
+  const last = Math.floor(end / CHUNK);
+  for (let i = Math.floor(start / CHUNK); i <= last && !gone; i++) {
+    fetchAhead(v, i + 1, last);
     const buf = await piece(v, i);
     if (gone) return undefined;
     const part = buf.subarray(Math.max(0, start - i * CHUNK), Math.min(buf.length, end - i * CHUNK + 1));
