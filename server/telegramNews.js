@@ -246,7 +246,8 @@ function checkNow() {
 function start() {
   if (!ENABLED) return;
   telegramVideo.connect(CHANNEL);
-  checkNow();
+  // The network can be unready for a moment right after a restart.
+  checkNow().then(() => { if (status.lastError) setTimeout(checkNow, 20 * 1000).unref(); });
   setInterval(checkNow, CHECK_EVERY_MS).unref();
 }
 
