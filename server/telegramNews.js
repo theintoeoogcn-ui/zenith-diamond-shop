@@ -19,6 +19,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const newsDb = require('./newsDb');
+const telegramFetch = require('./telegramFetch');
 const sheetsStore = require('./sheetsStore');
 const { hydrate, sync } = require('./persistentStore');
 const telegramVideo = require('./telegramVideo');
@@ -134,9 +135,8 @@ function parsePage(html) {
 }
 
 async function get(url) {
-  const res = await fetch(url, {
+  const res = await telegramFetch(url, {
     headers: { 'User-Agent': 'Mozilla/5.0 (compatible; ZenithNews/1.0; +https://zenithwbf.com)' },
-    signal: AbortSignal.timeout(20000),
   });
   if (!res.ok) throw new Error(`Telegram answered ${res.status}`);
   return res;

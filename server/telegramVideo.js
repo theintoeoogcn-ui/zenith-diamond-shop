@@ -12,6 +12,7 @@
 // jumping to the middle doesn't download everything before it.
 const fs = require('fs');
 const path = require('path');
+const telegramFetch = require('./telegramFetch');
 
 const API_ID = Number(process.env.TELEGRAM_API_ID) || 0;
 const API_HASH = (process.env.TELEGRAM_API_HASH || '').trim();
@@ -87,9 +88,9 @@ async function largeChunk(id, i, retried) {
 async function smallChunk(resolve, i, retried) {
   const url = await resolve(retried);
   if (!url) throw new Error('video address not found');
-  const res = await fetch(url, {
+  const res = await telegramFetch(url, {
     headers: { Range: `bytes=${i * CHUNK}-${(i + 1) * CHUNK - 1}` },
-    signal: AbortSignal.timeout(30000),
+    timeout: 30000,
   });
   if (res.status !== 206) {
     if (res.body) res.body.cancel().catch(() => {});
