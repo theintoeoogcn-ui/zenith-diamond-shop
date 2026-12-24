@@ -98,6 +98,10 @@ async function getLegacyValue(sheets, key) {
 // Returns `fallback` if Sheets isn't configured, the key has never been
 // saved, or anything goes wrong — callers should always have a sane default
 // ready (their existing local JSON file / hardcoded defaults).
+// loadFailed(key) tells "the read failed" apart from "nothing saved yet" —
+// automatic writers must not save over data they never managed to load.
+const failedLoads = new Set();
+const loadFailed = (key) => failedLoads.has(key);
 async function getValue(key, fallback) {
   if (!ENABLED) return fallback;
   const tab = tabNameFor(key);
@@ -112,9 +116,11 @@ async function getValue(key, fallback) {
       .map((r) => r[1] || '');
     let json = chunks.length ? chunks.join('') : undefined;
     if (json === undefined) json = await getLegacyValue(sheets, key);
-    if (json === undefined) return fallback;
-    return JSON.parse(json);
+    const value = json === undefined ? fallback : JSON.parse(json);
+    failedLoads.delete(key);
+    return value;
   } catch (e) {
+    failedLoads.add(key);
     console.error(`sheetsStore: failed to load "${key}":`, e.message);
     return fallback;
   }
@@ -165,4 +171,4 @@ async function doSetValue(key, value) {
   }
 }
 
-module.exports = { getValue, setValue, ENABLED };
+module.exports = { getValue, setValue, loadFailed, ENABLED };

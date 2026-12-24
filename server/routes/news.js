@@ -2,8 +2,9 @@ const express = require('express');
 const router = express.Router();
 const crypto = require('crypto');
 const {
-  listNews, getNewsMedia, createNews, updateNews, deleteNews, reactNews, addComment, deleteComment, viewNews,
+  listNews, getNewsMedia, getNewsTelegram, createNews, updateNews, deleteNews, reactNews, addComment, deleteComment, viewNews,
 } = require('../newsDb');
+const telegramNews = require('../telegramNews');
 
 const ADMIN_PASSCODE = process.env.ADMIN_PASSCODE || '';
 
@@ -16,7 +17,12 @@ function isAdmin(req) {
 // see posts still scheduled for the future so they can manage them ahead
 // of time; everyone else only sees what's actually published.
 router.get('/', (req, res) => {
-  res.json(listNews(isAdmin(req)));
+  const list = listNews(isAdmin(req));
+  // ?limit=20 sends only the newest 20, so phones on mobile data don't have
+  // to download the full archive; X-Total-Count says how many there are.
+  const limit = parseInt(req.query.limit, 10);
+  res.set('X-Total-Count', String(list.length));
+  res.json(limit > 0 ? list.slice(0, limit) : list);
 });
 
 // Public — serves one post's uploaded photo as real binary image bytes.
@@ -24,7 +30,14 @@ router.get('/', (req, res) => {
 // newsDb.js); the browser pulls each photo through here instead, so images
 // load lazily and in parallel and can actually be cached, rather than every
 // byte having to arrive before a single post can render.
-router.get('/:id/media', (req, res) => {
+router.get('/:id/media', async (req, res) => {
+  const tg = getNewsTelegram(req.params.id);
+  if (tg) {
+    // A post copied from the Telegram channel; ?i=1 is the album's 2nd photo.
+    const pic = await telegramNews.getMedia(tg, req.query.i).catch(() => null);
+    if (!pic) return res.status(404).set('Cache-Control', 'no-store').end();
+    return res.set('Content-Type', pic.type).set('Cache-Control', 'public, max-age=604800').send(pic.buf);
+  }
   const media = getNewsMedia(req.params.id);
   const match = /^data:([\w.+-]+\/[\w.+-]+);base64,(.*)$/s.exec(media || '');
   if (!match) return res.status(404).end();

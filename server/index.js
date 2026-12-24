@@ -130,7 +130,8 @@ if (!process.env.ADMIN_PASSCODE) {
 // file is gitignored and never reaches a deployed server, so those must be
 // added directly in the hosting dashboard's environment variables.
 const sheetsStore = require('./sheetsStore');
-app.get('/health', (req, res) => res.json({ ok: true, persistence: sheetsStore.ENABLED }));
+const telegramNews = require('./telegramNews');
+app.get('/health', (req, res) => res.json({ ok: true, persistence: sheetsStore.ENABLED, telegramNews: telegramNews.status }));
 
 const PORT = process.env.PORT || 3000;
 
@@ -153,11 +154,12 @@ Promise.all([
   ordersDb.ready,
   tournamentsDb.ready, tournamentDetailsDb.ready, diamondPricingDb.ready,
   homeStatsDb.ready, newsDb.ready, registrationsDb.ready, adsDb.ready, iconsDb.ready,
-  socialsDb.ready,
+  socialsDb.ready, telegramNews.ready,
 ])
   .catch((e) => console.error('Error while restoring saved data on boot:', e.message))
   .finally(() => {
     app.listen(PORT, () => {
       console.log(`Zenith diamond server running on http://localhost:${PORT}`);
+      telegramNews.start(); // copies channel posts into News
     });
   });
